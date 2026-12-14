@@ -468,23 +468,6 @@ else {
   status('');
 }
 
-$('recover').onclick = async () => {
-  const email = $('login').elements.namedItem('email');
-  if (!email.reportValidity()) return;
-  const control = $('recover');
-  control.disabled = true;
-  status('กำลังขอลิงก์ตั้งรหัสผ่านใหม่…');
-  try {
-    await api('/auth/v1/recover', { method: 'POST', body: { email: email.value.trim() } });
-    status('หากอีเมลนี้มีบัญชี ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ กรุณาตรวจกล่องจดหมายและจดหมายขยะ');
-  } catch {
-    status('ขอลิงก์ไม่สำเร็จ กรุณารอสักครู่แล้วลองอีกครั้ง');
-  } finally {
-    control.disabled = false;
-  }
-};
-if (config.url && config.publishableKey) $('recover').disabled = false;
-
 const personnelPanel = $('personnel-panel');
 const personnelForm = $('personnel-form');
 const personnelStatus = message => { $('personnel-status').textContent = message; };
