@@ -1,5 +1,5 @@
-import { config } from './config.js?v=11';
-import { loadCartCore } from './cart-core.js?v=12';
+import { config } from './config.js?v=19';
+import { loadCartCore } from './cart-core.js?v=19';
 
 const $ = id => document.getElementById(id);
 const levels = { normal: 'หวานปกติ', less: 'หวานน้อย', none: 'ไม่หวาน', extra: 'หวานมาก' };
