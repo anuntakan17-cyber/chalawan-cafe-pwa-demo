@@ -1,6 +1,6 @@
 const scope = self.registration.scope;
 const cachePrefix = `chalawan:${scope}:`;
-const cacheName = `${cachePrefix}r21`;
+const cacheName = `${cachePrefix}r22`;
 const offlinePage = new URL('index.html', scope).href;
 const assets = ['index.html', 'pwa.js?v=21', 'pos.js?v=21', 'cart-core.js?v=21', 'config.js?v=21', 'manifest.webmanifest', 'chalawan-logo.svg', 'icon-180.png',
   'icon-192.png', 'icon-512.png'].map(path => new URL(path, scope).href);
