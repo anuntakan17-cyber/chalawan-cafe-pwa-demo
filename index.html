@@ -53,10 +53,19 @@ dialog { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); 
   .art { height: 88px; font-size: 42px; }
   .info { padding: 10px; }
 }
-</style><link rel="manifest" href="./manifest.webmanifest">
+</style><style>
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand img { flex: none; width: 44px; height: 44px; border-radius: 12px; }
+.brand small { display: block; }
+@media (max-width: 480px) {
+  .brand { gap: 7px; }
+  .brand img { width: 34px; height: 34px; border-radius: 9px; }
+}
+</style><link rel="icon" type="image/svg+xml" href="./chalawan-logo.svg">
+<link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <meta name="theme-color" content="#21483d">
-<style>[hidden]{display:none!important} summary{cursor:pointer;padding:12px 0} .line select{margin-top:6px;max-width:100%;min-height:44px} #inventory button{margin:4px} #history article{border-top:1px solid #ddd;padding:8px 0}</style></head><body><header><div><h1>☕ ชาละวัน คาเฟ่</h1><small>CHALAWAN CAFÉ · ระบบขายหน้าร้าน</small></div><a class="cart-jump" href="#order" id="cart-jump">ตะกร้า · ฿0</a></header>
+<style>[hidden]{display:none!important} summary{cursor:pointer;padding:12px 0} .line select{margin-top:6px;max-width:100%;min-height:44px} #inventory button{margin:4px} #history article{border-top:1px solid #ddd;padding:8px 0}</style></head><body><header><div class="brand"><img src="./chalawan-logo.svg" width="44" height="44" alt=""><div><h1>ชาละวัน คาเฟ่</h1><small>CHALAWAN CAFÉ · ระบบขายหน้าร้าน</small></div></div><a class="cart-jump" href="#order" id="cart-jump">ตะกร้า · ฿0</a></header>
 <section class="panel" style="margin:16px auto;max-width:1120px">
   <form id="login" class="fields">
     <label>อีเมลพนักงาน<input name="email" type="email" autocomplete="username" required></label>
