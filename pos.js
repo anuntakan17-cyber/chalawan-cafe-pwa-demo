@@ -233,10 +233,13 @@ function renderCart() {
   const items = pending?.p_items ?? cart;
   const rows = items.map((item, index) => {
     const row = node('div');
-    row.className = 'line';
-    const details = node('div');
-    const label = node('label', 'ความหวานแก้วที่ ' + (index + 1));
+    row.className = 'line cart-item';
+    const heading = node('div');
+    heading.className = 'cart-item-heading';
+    const price = node('span', money(item.price));
+    price.className = 'cart-item-price';
     const select = node('select');
+    select.setAttribute('aria-label', 'ความหวาน ' + item.name + ' รายการที่ ' + (index + 1));
     for (const [key, name] of Object.entries(levels)) {
       const option = node('option', name);
       option.value = key;
@@ -245,7 +248,6 @@ function renderCart() {
     select.value = item.sweet;
     select.disabled = Boolean(pending);
     select.onchange = () => { item.sweet = select.value; };
-    label.append(select);
 
     const qtyRow = node('div');
     qtyRow.className = 'cup-qty';
@@ -261,12 +263,19 @@ function renderCart() {
     input.setAttribute('aria-label', 'จำนวนแก้ว ' + item.name);
     input.disabled = Boolean(pending);
     input.onchange = () => { changeQty(index, Number(input.value)); };
-    qtyRow.append(decrease, input, increase, node('span', 'แก้ว'));
+    decrease.setAttribute('aria-label', 'ลดจำนวนแก้ว ' + item.name);
+    increase.setAttribute('aria-label', 'เพิ่มจำนวนแก้ว ' + item.name);
+    qtyRow.append(decrease, input, increase);
 
-    details.append(node('b', item.name), node('p', money(item.price)), label, qtyRow);
-    const remove = button('ลบรายการ', () => { cart.splice(index, 1); renderCart(); });
+    const remove = button('×', () => { cart.splice(index, 1); renderCart(); });
+    remove.className = 'cart-remove';
+    remove.setAttribute('aria-label', 'ลบรายการ ' + item.name);
     remove.disabled = Boolean(pending);
-    row.append(details, remove);
+    heading.append(node('b', item.name), price, remove);
+    const controls = node('div');
+    controls.className = 'cart-item-controls';
+    controls.append(select, qtyRow);
+    row.append(heading, controls);
     return row;
   });
   $('cart').replaceChildren(...(rows.length ? rows : [node('p', 'ยังไม่มีรายการ')]));

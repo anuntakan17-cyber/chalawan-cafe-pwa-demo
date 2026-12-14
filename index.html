@@ -191,22 +191,28 @@ body:has(#sales:not([hidden])) #status:empty { margin: 0; }
 #sales button:disabled { opacity: .6; cursor: not-allowed; }
 #order { border-color: #dce5d9; box-shadow: 0 10px 32px #273c3010; }
 #order h2 { color: #253f34; }
-#order .cart { min-height: 0; }
-#order .cart > p { text-align: center; background: #f0f4ee; padding: 18px 10px; border-radius: 12px; color: #49584a; }
-#order .line p { margin: 4px 0; }
-#order .line label { display: grid; font-size: 14px; color: #4a5749; }
-.cup-qty { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
-.cup-qty button {
-  flex: none; width: 36px; height: 36px; border: 1px solid #cbd7cd;
-  border-radius: 8px; background: #fff; color: #254737; font-size: 18px; font-weight: 700;
+#order .cart { min-height: 0; margin: 6px 0; }
+#order .cart > p { text-align: center; background: #f0f4ee; padding: 12px 10px; border-radius: 10px; color: #49584a; }
+#order .cart-item { display: grid; gap: 4px; padding: 6px 0 8px; }
+.cart-item-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 6px; }
+.cart-item-heading b { line-height: 1.3; }
+.cart-item-price { font-size: 14px; color: #49584a; white-space: nowrap; }
+.cart-item-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+#order .cart-item button { width: 44px; padding: 0; font-size: 18px; }
+#order .cart-item .cart-remove { background: transparent; border-color: transparent; color: #793e32; font-size: 22px; }
+#order .cart-item .cart-remove:hover:not(:disabled) { background: #f8eee9; }
+.cup-qty { display: flex; align-items: center; gap: 2px; }
+.cup-qty input, #order .cart-item select {
+  min-height: 44px; border: 1px solid #cbd7cd; border-radius: 8px; font: inherit; background: #fff;
 }
-.cup-qty input {
-  width: 58px; min-height: 36px; text-align: center; padding: 4px;
-  border: 1px solid #cbd7cd; border-radius: 8px; font: inherit; font-size: 16px; background: #fff;
-}
-.cup-qty span { font-size: 13px; color: #4a5749; }
-#order .line select { width: 100%; padding: 6px; font: inherit; font-size: 16px; border: 1px solid #cbd7cd; border-radius: 8px; background: white; }
-#order .line button { flex: none; }
+.cup-qty input { width: 44px; padding: 2px; text-align: center; appearance: textfield; }
+.cup-qty input::-webkit-inner-spin-button, .cup-qty input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+#order .cart-item select { width: 100%; min-width: 0; margin: 0; padding: 4px; font-size: 16px; }
+#order .cart-item :is(button, input, select):focus-visible { outline: 2px solid #426653; outline-offset: 1px; }
+#order .fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+#order .fields label { display: grid; gap: 4px; min-width: 0; }
+#order .fields :is(input, select) { min-width: 0; min-height: 44px; padding: 6px; font-size: 16px; }
+#order .total { padding: 10px 0; }
 #order .total { color: #253f34; }
 #order .pay { background: #294b39; }
 @media (max-width: 800px) {
@@ -219,6 +225,8 @@ body:has(#sales:not([hidden])) #status:empty { margin: 0; }
   #staff #product-form { grid-template-columns: minmax(0, 1fr); }
   #sales .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #sales .info { padding: 12px; }
+  #order { padding: 12px; }
+  #order h2 { font-size: 19px; }
 }
 </style><style>
 #personnel-form { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; align-items: end; }
@@ -299,4 +307,4 @@ body:has(#sales[hidden]) #logout { display: none; }
   <p id="status" role="status" aria-live="polite"></p>
 </section><main id="sales" hidden><section><div class="intro"><div><h2>เมนูเครื่องดื่ม</h2><div class="muted">เลือกเมนูเครื่องดื่มเพื่อเริ่มรายการขาย</div></div></div><input id="search" class="search" type="search" placeholder="ค้นหาเมนู เช่น ชาไทย กาแฟ" aria-label="ค้นหาเมนู"><div id="categories" class="categories" aria-label="หมวดหมู่เมนู"></div><div class="grid" id="products"></div></section><aside class="panel" id="order" aria-labelledby="order-title" tabindex="-1"><h2 id="order-title">รายการสั่งซื้อ</h2><div class="muted">ปรับจำนวนได้ก่อนยืนยัน</div><div id="cart" class="cart"></div><div class="total"><span>ยอดรวม</span><span id="total" role="status">฿0</span></div><div class="fields"><label>ช่องทางชำระเงิน<select id="payment"><option value="cash">เงินสด</option><option value="transfer">โอน / พร้อมเพย์</option></select></label><label>หมายเหตุ<input id="note" maxlength="120" placeholder="เช่น ไม่ใส่น้ำแข็ง"></label></div><button class="pay" id="checkout" disabled>ยืนยันรับเงิน</button><div class="footer">ยืนยันเมื่อได้รับเงินแล้วเท่านั้น สำหรับเงินโอนให้ตรวจยอดเข้าจากบัญชีร้าน</div></aside></main>
 <button id="logout" type="button">ออกจากระบบ</button>
-<script type="module" src="./pos.js?v=21"></script><script src="./pwa.js?v=21" defer></script></body></html>
+<script type="module" src="./pos.js?v=23"></script><script src="./pwa.js?v=21" defer></script></body></html>
