@@ -1,1 +1,8 @@
-PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4IiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idGl0bGUiPgogIDx0aXRsZSBpZD0idGl0bGUiPuC4iuC4suC4peC4sOC4p+C4seC4mSDguITguLLguYDguJ/guYg8L3RpdGxlPgogIDxwYXRoIGZpbGw9IiMyNTNmMzQiIGQ9Ik0wIDBoMTI4djEyOEgweiIvPgogIDxjaXJjbGUgY3g9IjY0IiBjeT0iNjQiIHI9IjUyIiBmaWxsPSIjZjhlN2M4Ii8+CiAgPHBhdGggZmlsbD0iI2M5NzU0MiIgZD0iTTY2IDQzYy02LTctNC0xMyAzLTE4LTEgNSAyIDggMyAxMSAxIDQtMiA2LTYgN1ptMTIgMWMtMy01IDAtMTAgNS0xMi0xIDMgMCA2IDAgOC0xIDMtMyA0LTUgNFoiLz4KICA8cGF0aCBkPSJNODMgNjdoOWExMSAxMSAwIDAgMSAwIDIySDgxIiBmaWxsPSJub25lIiBzdHJva2U9IiMyNTNmMzQiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPHBhdGggZmlsbD0iIzI1M2YzNCIgZD0iTTM5IDY5Yy04IDAtMTItNC0xMi0xMCAwLTUgNC04IDktOGgxNWM0IDAgNi0yIDktNiAzLTQgNi02IDExLTYgMTAgMCAxNiA4IDE2IDE3djE1YzAgMTQtMTAgMjQtMjMgMjRTNDAgODUgMzkgNjlaIi8+CiAgPHBhdGggZD0iTTMxIDYyaDIzYzYgMCA5LTIgMTItNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjhlN2M4IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGZpbGw9IiNmOGU3YzgiIGQ9Im00NiA2MiA0IDUgNC01eiIvPgogIDxjaXJjbGUgY3g9IjcyIiBjeT0iNTAiIHI9IjMiIGZpbGw9IiNmOGU3YzgiLz4KICA8Y2lyY2xlIGN4PSIzNiIgY3k9IjU2IiByPSIxLjUiIGZpbGw9IiNmOGU3YzgiLz4KICA8cGF0aCBkPSJNNDAgMTAxaDQ4IiBzdHJva2U9IiNjOTc1NDIiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+Cjwvc3ZnPgo=
+Get-Content : Cannot find path 'C:\Users\anunt\AppData\Local\Temp\chalawan-chalawan-logo.svg.b64' because it does not 
+exist.
+At line:2 char:1
++ Get-Content -Raw -Encoding ascii "$env:TEMP\chalawan-chalawan-logo.sv ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\anunt\...an-logo.svg.b64:String) [Get-Content], ItemNotFoundEx 
+   ception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
