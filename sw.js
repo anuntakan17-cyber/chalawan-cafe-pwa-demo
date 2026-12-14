@@ -1,8 +1,8 @@
 const scope = self.registration.scope;
 const cachePrefix = `chalawan:${scope}:`;
-const cacheName = `${cachePrefix}6`;
+const cacheName = `${cachePrefix}7`;
 const offlinePage = new URL('index.html', scope).href;
-const assets = ['index.html', 'pwa.js', 'pos.js?v=6', 'config.js?v=6', 'manifest.webmanifest', 'chalawan-logo.svg', 'icon-180.png',
+const assets = ['index.html', 'pwa.js', 'pos.js?v=7', 'config.js?v=7', 'manifest.webmanifest', 'chalawan-logo.svg', 'icon-180.png',
   'icon-192.png', 'icon-512.png'].map(path => new URL(path, scope).href);
 
 self.addEventListener('install', event => {

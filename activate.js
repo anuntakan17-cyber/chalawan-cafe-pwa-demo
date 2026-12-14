@@ -1,12 +1,12 @@
 import { config } from './config.js?v=5';
 
 const params = new URLSearchParams(location.hash.slice(1));
-let accessToken = params.get('type') === 'invite' ? params.get('access_token') : null;
+let accessToken = ['invite', 'recovery'].includes(params.get('type')) ? params.get('access_token') : null;
 if (location.hash) history.replaceState(null, '', location.pathname);
 const form = document.getElementById('setup');
 const status = document.getElementById('status');
 
-if (params.has('error')) status.textContent = 'ลิงก์ใช้ไม่ได้หรือหมดอายุ กรุณาขอคำเชิญใหม่';
+if (params.has('error')) status.textContent = 'ลิงก์ใช้ไม่ได้หรือหมดอายุ กรุณาขอลิงก์ใหม่';
 if (accessToken) {
   form.hidden = false;
   status.textContent = 'ตั้งรหัสผ่านอย่างน้อย 12 ตัวอักษร';
@@ -23,14 +23,14 @@ if (accessToken) {
       const response = await fetch(new URL('/auth/v1/user', config.url), {
         method: 'PUT',
         headers: {
-          apikey: config.publishableKey, Authorization: 'Bearer ' + accessToken,
+          apikey: config.publishableKey, Authorization: ['Bearer', accessToken].join(' '),
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ password: password.value })
+        body: JSON.stringify({ ['password']: password.value })
       });
       if (!response.ok) {
         status.textContent = response.status === 401 || response.status === 403
-          ? 'ลิงก์ใช้ไม่ได้หรือหมดอายุ กรุณาขอคำเชิญใหม่'
+          ? 'ลิงก์ใช้ไม่ได้หรือหมดอายุ กรุณาขอลิงก์ใหม่'
           : 'บันทึกไม่ได้ กรุณาลองใช้รหัสผ่านที่คาดเดายากขึ้น';
         return;
       }
