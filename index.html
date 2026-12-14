@@ -56,18 +56,27 @@ dialog { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); 
 </style><link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <meta name="theme-color" content="#21483d">
-<style>
-.install-options { background:#fff; color:#21483d; padding:12px 16px; }
-.install-options summary { cursor:pointer; padding:8px 0; font-weight:700; }
-.install-options p { margin:6px 0; }
-.install-options button { min-height:44px; }
-@media (display-mode: standalone) { .install-options { display:none; } }
-</style></head><body><header><div><h1>☕ ชาละวัน คาเฟ่</h1><small>CHALAWAN CAFÉ · ระบบขายหน้าร้าน</small></div><small>แบบตัวอย่างระบบออนไลน์</small><a class="cart-jump" href="#order" id="cart-jump">ตะกร้า · ฿0</a></header><details class="install-options" id="install-options">
-  <summary>ติดตั้งแอปชาละวัน</summary>
-  <button id="install-app" type="button" hidden>ติดตั้งบนอุปกรณ์นี้</button>
-  <p>Android และคอมพิวเตอร์: เปิดเมนู Chrome หรือ Edge แล้วเลือกติดตั้งแอป</p>
-  <p>iPhone และ iPad: เปิดใน Safari แตะแชร์ แล้วเลือกเพิ่มไปยังหน้าจอโฮม</p>
-</details><main><section><div class="intro"><div><h2>สวัสดี ชาละวัน 👋</h2><div class="muted">เลือกเมนูเครื่องดื่มเพื่อเริ่มรายการขาย</div></div></div><div class="notice">แบบจำลองสำหรับออกแบบและทดลองใช้งาน ข้อมูลและราคาเป็นตัวอย่าง ยังไม่เชื่อมฐานข้อมูลหรือรับชำระเงินจริง</div><input id="search" class="search" placeholder="ค้นหาเมนู เช่น ชาไทย กาแฟ" aria-label="ค้นหาเมนู"><div class="filters" id="filters"></div><div class="grid" id="products"></div></section><aside class="panel" id="order" aria-labelledby="order-title" tabindex="-1"><h2 id="order-title">รายการสั่งซื้อ</h2><div class="muted">ปรับจำนวนได้ก่อนยืนยัน</div><div id="cart" class="cart"></div><div class="total"><span>ยอดรวม</span><span id="total" role="status">฿0</span></div><div class="fields"><label>ระดับความหวาน<select id="sweet"><option>หวานปกติ</option><option>หวานน้อย</option><option>ไม่หวาน</option><option>หวานมาก</option></select></label><label>ช่องทางชำระเงิน<select id="payment"><option>เงินสด</option><option>โอน / พร้อมเพย์</option><option>บัตร</option></select></label><label>หมายเหตุ<input id="note" maxlength="120" placeholder="เช่น ไม่ใส่น้ำแข็ง"></label></div><button class="pay" id="checkout" disabled>สรุปรายการตัวอย่าง</button><div class="footer">การชำระเงินเป็นเพียงตัวเลือกในแบบจำลอง ไม่มีการสร้าง QR หรือบันทึกยอดขายจริง</div></aside></main><dialog id="dialog" aria-labelledby="summary-title"><h2 id="summary-title">สรุปรายการตัวอย่าง</h2><div id="summary"></div><p class="muted">ยังไม่มีการรับชำระเงินหรือบันทึกคำสั่งซื้อ</p><button id="close">ปิด</button></dialog><script>
-const menu=[{id:1,name:'ชาไทยเย็น',cat:'ชา',price:45,icon:'🧋'},{id:2,name:'ชาเขียวนม',cat:'ชา',price:50,icon:'🍵'},{id:3,name:'ชามะนาว',cat:'ชา',price:40,icon:'🍋'},{id:4,name:'อเมริกาโน่เย็น',cat:'กาแฟ',price:50,icon:'☕'},{id:5,name:'ลาเต้เย็น',cat:'กาแฟ',price:55,icon:'🥤'},{id:6,name:'คาปูชิโน่เย็น',cat:'กาแฟ',price:55,icon:'☕'},{id:7,name:'โกโก้เย็น',cat:'นมและโกโก้',price:50,icon:'🍫'},{id:8,name:'นมสดเย็น',cat:'นมและโกโก้',price:40,icon:'🥛'},{id:9,name:'สตรอว์เบอร์รีโซดา',cat:'โซดา',price:45,icon:'🍓'}];let category='ทั้งหมด',cart={};const $=id=>document.getElementById(id);const money=n=>'฿'+n.toLocaleString('th-TH');function render(){const cats=['ทั้งหมด',...new Set(menu.map(x=>x.cat))];$('filters').innerHTML=cats.map(c=>`<button class="${category===c?'active':''}" data-cat="${c}" aria-pressed="${category===c}">${c}</button>`).join('');const query=$('search').value.trim().toLowerCase();const found=menu.filter(x=>(category==='ทั้งหมด'||x.cat===category)&&x.name.toLowerCase().includes(query));$('products').innerHTML=found.length?found.map(x=>`<article class="card"><div class="art">${x.icon}</div><div class="info"><strong>${x.name}</strong><span class="price">${money(x.price)}</span><button class="add" data-add="${x.id}" aria-label="เพิ่ม${x.name}">+</button></div></article>`).join(''):'<p class="muted">ไม่พบเมนูที่ค้นหา</p>';const items=menu.filter(x=>cart[x.id]);$('cart').innerHTML=items.length?items.map(x=>`<div class="line"><div><b>${x.name}</b><br><small>${money(x.price)} / แก้ว</small></div><div class="qty"><button data-minus="${x.id}" aria-label="ลด${x.name}">−</button><span>${cart[x.id]}</span><button data-add="${x.id}" aria-label="เพิ่ม${x.name}">+</button></div></div>`).join(''):'<div class="empty">ยังไม่มีรายการ<br>เลือกเมนูเพื่อเพิ่มลงตะกร้า</div>';const total=items.reduce((n,x)=>n+x.price*cart[x.id],0);$('total').textContent=money(total);$('cart-jump').textContent='ตะกร้า · '+money(total);$('checkout').disabled=!items.length}document.addEventListener('click',e=>{let t=e.target;if(t.dataset.cat){category=t.dataset.cat;render()}if(t.dataset.add){let id=t.dataset.add;cart[id]=(cart[id]||0)+1;render()}if(t.dataset.minus){let id=t.dataset.minus;cart[id]--;if(!cart[id])delete cart[id];render()}});$('search').addEventListener('input',render);$('checkout').onclick=()=>{const out=$('summary');out.replaceChildren();menu.filter(x=>cart[x.id]).forEach(x=>{const p=document.createElement('p');p.textContent=`${x.name} × ${cart[x.id]} = ${money(x.price*cart[x.id])}`;out.append(p)});for(const s of [`รวม ${$('total').textContent}`,`ความหวาน: ${$('sweet').value}`,`ช่องทาง: ${$('payment').value}`,`หมายเหตุ: ${$('note').value||'—'}`]){let p=document.createElement('p');p.textContent=s;out.append(p)}$('dialog').showModal()};$('close').onclick=()=>$('dialog').close();render();
-</script><script src="./pwa.js" defer></script></body></html>
+<style>[hidden]{display:none!important} summary{cursor:pointer;padding:12px 0} .line select{margin-top:6px;max-width:100%;min-height:44px} #inventory button{margin:4px} #history article{border-top:1px solid #ddd;padding:8px 0}</style></head><body><header><div><h1>☕ ชาละวัน คาเฟ่</h1><small>CHALAWAN CAFÉ · ระบบขายหน้าร้าน</small></div><a class="cart-jump" href="#order" id="cart-jump">ตะกร้า · ฿0</a></header>
+<section class="panel" style="margin:16px auto;max-width:1120px">
+  <form id="login" class="fields">
+    <label>อีเมลพนักงาน<input name="email" type="email" autocomplete="username" required></label>
+    <label>รหัสผ่าน<input name="password" type="password" autocomplete="current-password" required></label>
+    <button>เข้าสู่ระบบ</button>
+  </form>
+  <div id="staff" hidden>
+    <button id="logout" type="button">ออกจากระบบ</button>
+    <details><summary>จัดการสินค้า</summary>
+      <form id="product-form" class="fields">
+        <input name="id" type="hidden">
+        <label>ชื่อสินค้า<input name="name" required maxlength="100"></label>
+        <label>หมวดหมู่<input name="category" required maxlength="50"></label>
+        <label>ราคา (บาท)<input name="price" type="number" min="0.01" max="99999" step="0.01" required></label>
+        <button>บันทึกสินค้า</button><button type="reset">เพิ่มสินค้าใหม่</button>
+      </form>
+      <div id="inventory"></div>
+    </details>
+    <details id="history-panel"><summary>ประวัติขาย</summary><div id="history"></div></details>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+</section><main id="sales" hidden><section><div class="intro"><div><h2>สวัสดี ชาละวัน 👋</h2><div class="muted">เลือกเมนูเครื่องดื่มเพื่อเริ่มรายการขาย</div></div></div><input id="search" class="search" placeholder="ค้นหาเมนู เช่น ชาไทย กาแฟ" aria-label="ค้นหาเมนู"><div class="filters" id="filters"></div><div class="grid" id="products"></div></section><aside class="panel" id="order" aria-labelledby="order-title" tabindex="-1"><h2 id="order-title">รายการสั่งซื้อ</h2><div class="muted">ปรับจำนวนได้ก่อนยืนยัน</div><div id="cart" class="cart"></div><div class="total"><span>ยอดรวม</span><span id="total" role="status">฿0</span></div><div class="fields"><label>ช่องทางชำระเงิน<select id="payment"><option value="cash">เงินสด</option><option value="transfer">โอน / พร้อมเพย์</option></select></label><label>หมายเหตุ<input id="note" maxlength="120" placeholder="เช่น ไม่ใส่น้ำแข็ง"></label></div><button class="pay" id="checkout" disabled>ยืนยันรับเงิน</button><div class="footer">ยืนยันเมื่อได้รับเงินแล้วเท่านั้น สำหรับเงินโอนให้ตรวจยอดเข้าจากบัญชีร้าน</div></aside></main><script type="module" src="./pos.js"></script><script src="./pwa.js" defer></script></body></html>
 
