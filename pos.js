@@ -1,4 +1,4 @@
-import { config } from './config.js';
+import { config } from './config.js?v=5';
 
 const $ = id => document.getElementById(id);
 const levels = { normal: 'หวานปกติ', less: 'หวานน้อย', none: 'ไม่หวาน', extra: 'หวานมาก' };
@@ -28,8 +28,8 @@ async function api(path, { method = 'GET', body, ...extraHeaders } = {}) {
   const response = await fetch(config.url.replace(/\/$/, '') + path, {
     method,
     headers: {
-      apikey: config.publishableKey,
-      ...(session ? { Authorization: 'Bearer ' + session.access_token } : {}),
+      apikey: [redacted],
+      ...(session ? { Authorization: '[redacted]' + session.access_token } : {}),
       'Content-Type': 'application/json',
       ...extraHeaders
     },
@@ -208,7 +208,7 @@ $('login').onsubmit = async event => {
   try {
     const values = new FormData(form);
     session = await api('/auth/v1/token?grant_type=password', { method: 'POST', body: {
-      email: values.get('email'), password: values.get('password')
+      email: values.get('email'), password: [redacted])
     } });
     [staff] = await api('/rest/v1/chalawan_staff?select=user_id,manager');
     if (!staff) throw new Error('บัญชีนี้ยังไม่ได้รับสิทธิ์พนักงานของร้าน');
