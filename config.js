@@ -1,1 +1,4 @@
-ZXhwb3J0IGNvbnN0IGNvbmZpZyA9IHsKICB1cmw6ICdodHRwczovL2R1dXBob2ptdXJybmlycWZ5a25xLnN1cGFiYXNlLmNvJywKICBwdWJsaXNoYWJsZUtleTogJ3NiX3B1Ymxpc2hhYmxlX1NpNDc4U3VjREN2OVBSanZ2M3BqclFfQ2ZUUVhMT1cnCn07Cg==
+export const config = {
+  url: 'https://duuphojmurrnirqfyknq.supabase.co',
+  publishableKey: 'sb_publishable_Si478SucDCv9PRjvv3pjrQ_CfTQXLOW'
+};
