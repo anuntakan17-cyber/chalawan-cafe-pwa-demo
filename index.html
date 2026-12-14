@@ -65,12 +65,94 @@ dialog { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); 
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <meta name="theme-color" content="#21483d">
-<style>[hidden]{display:none!important} summary{cursor:pointer;padding:12px 0} .line select{margin-top:6px;max-width:100%;min-height:44px} #inventory button{margin:4px} #history article{border-top:1px solid #ddd;padding:8px 0}</style></head><body><header><div class="brand"><img src="./chalawan-logo.svg" width="44" height="44" alt=""><div><h1>ชาละวัน คาเฟ่</h1><small>CHALAWAN CAFÉ · ระบบขายหน้าร้าน</small></div></div><a class="cart-jump" href="#order" id="cart-jump">ตะกร้า · ฿0</a></header>
-<section class="panel" style="margin:16px auto;max-width:1120px">
-  <form id="login" class="fields" method="post">
-    <label>อีเมลพนักงาน<input name="email" type="email" autocomplete="username" required></label>
+<style>[hidden]{display:none!important} summary{cursor:pointer;padding:12px 0} .line select{margin-top:6px;max-width:100%;min-height:44px} #inventory button{margin:4px} #history article{border-top:1px solid #ddd;padding:8px 0}</style><style>
+body:has(#login:not([hidden])) {
+  background: radial-gradient(ellipse at 10% 0%, #e3ebdf, transparent 55%), #f7f3ec;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+}
+body:has(#login:not([hidden])) > header { display: none; }
+body > #account-panel:has(#login:not([hidden])) {
+  position: static;
+  width: min(920px, calc(100% - 40px));
+  margin: 24px auto !important;
+  padding: 0;
+  border: 1px solid #e3ded2;
+  border-radius: 24px;
+  box-shadow: 0 22px 62px #273c3018;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+}
+.login-brand { display: none; }
+#account-panel:has(#login:not([hidden])) .login-brand {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: #f9ebd5;
+  background: radial-gradient(circle at 50% 42%, #3f6250 0%, #294637 52%, #213a2e 100%);
+  padding: 48px 20px;
+}
+.login-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 168px;
+  aspect-ratio: 1;
+  margin: 0 auto 24px;
+  border: 1px solid #f4dfb862;
+  border-radius: 50%;
+  box-shadow: 0 0 0 16px #f4dfb810, 0 0 0 32px #f4dfb80a;
+}
+.login-brand-mark img { display: block; width: 126px; height: 126px; border-radius: 26px; }
+.login-brand strong { display: block; font-size: clamp(22px, 4vw, 34px); }
+.login-brand p { margin: 6px 0 0; color: #f0dac0; font-size: 13px; letter-spacing: 0.13em; }
+#login { padding: clamp(32px, 6vw, 60px) clamp(28px, 5vw, 54px) 20px; gap: 16px; }
+#login h2 { margin: 0; color: #253f34; font-size: clamp(27px, 5vw, 38px); line-height: 1.25; }
+#login .login-description { margin: 8px 0 6px; color: #645b50; font-size: 15px; line-height: 1.55; }
+#login label { display: grid; gap: 7px; color: #342b24; }
+#login input { min-height: 50px; padding: 11px 14px; border: 1px solid #c7cfc4; border-radius: 12px; background: #fafbf8; }
+#login input:focus-visible, #login button:focus-visible { outline: 2px solid #426653; outline-offset: 3px; }
+#login button { min-height: 48px; border-radius: 12px; font-weight: 700; }
+#login button[type="submit"] { background: #294b39; color: #fff; border: 1px solid #294b39; }
+#login button[type="submit"]:hover:not(:disabled) { background: #1d382b; }
+#login #recover { color: #294b39; background: transparent; border: 1px solid transparent; text-decoration: underline; text-underline-offset: 3px; }
+#login button:disabled { opacity: .6; cursor: not-allowed; }
+#account-panel:has(#login:not([hidden])) #status {
+  grid-column: 2;
+  margin: 0 clamp(28px, 5vw, 54px) 28px;
+  color: #55351e;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#account-panel:has(#login:not([hidden])) #status:not(:empty) { background: #fff2dc; padding: 10px 12px; border-radius: 10px; }
+@media (max-width: 640px) {
+  body > #account-panel:has(#login:not([hidden])) { width: calc(100% - 24px); grid-template-columns: minmax(0, 1fr); border-radius: 20px; }
+  #account-panel:has(#login:not([hidden])) .login-brand { grid-row: auto; padding: 22px; }
+  .login-brand-mark { width: 74px; margin: 0 auto 8px; box-shadow: 0 0 0 8px #f4dfb810; }
+  .login-brand-mark img { width: 54px; height: 54px; border-radius: 12px; }
+  #login { padding: 24px 20px 12px; }
+  #account-panel:has(#login:not([hidden])) #status { grid-column: 1; margin: 0 20px 16px; }
+}
+</style></head><body><header><div class="brand"><img src="./chalawan-logo.svg" width="44" height="44" alt=""><div><h1>ชาละวัน คาเฟ่</h1><small>CHALAWAN CAFÉ · ระบบขายหน้าร้าน</small></div></div><a class="cart-jump" href="#order" id="cart-jump">ตะกร้า · ฿0</a></header>
+<section class="panel" id="account-panel" style="margin:16px auto;max-width:1120px">
+  <div class="login-brand">
+    <div>
+      <div class="login-brand-mark"><img src="./chalawan-logo.svg" width="126" height="126" alt=""></div>
+      <strong>ชาละวัน คาเฟ่</strong>
+      <p>CHALAWAN CAFÉ</p>
+    </div>
+  </div>
+  <form id="login" class="fields" method="post" aria-labelledby="login-title">
+    <div>
+      <h2 id="login-title">เข้าสู่ระบบ</h2>
+      <p class="login-description">ใช้บัญชีพนักงานเพื่อเข้าใช้งานระบบขายหน้าร้าน</p>
+    </div>
+    <label>อีเมลพนักงาน<input name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
     <label>รหัสผ่าน<input name="password" type="password" autocomplete="current-password" required></label>
-    <button disabled>เข้าสู่ระบบ</button><button id="recover" type="button" disabled>ขอลิงก์ตั้งรหัสผ่านใหม่</button>
+    <button type="submit" disabled>เข้าสู่ระบบ</button><button id="recover" type="button" disabled>ขอลิงก์ตั้งรหัสผ่านใหม่</button>
   </form>
   <div id="staff" hidden>
     <button id="logout" type="button">ออกจากระบบ</button>
