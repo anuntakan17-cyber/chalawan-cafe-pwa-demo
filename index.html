@@ -67,10 +67,10 @@ dialog { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); 
 <meta name="theme-color" content="#21483d">
 <style>[hidden]{display:none!important} summary{cursor:pointer;padding:12px 0} .line select{margin-top:6px;max-width:100%;min-height:44px} #inventory button{margin:4px} #history article{border-top:1px solid #ddd;padding:8px 0}</style></head><body><header><div class="brand"><img src="./chalawan-logo.svg" width="44" height="44" alt=""><div><h1>ชาละวัน คาเฟ่</h1><small>CHALAWAN CAFÉ · ระบบขายหน้าร้าน</small></div></div><a class="cart-jump" href="#order" id="cart-jump">ตะกร้า · ฿0</a></header>
 <section class="panel" style="margin:16px auto;max-width:1120px">
-  <form id="login" class="fields">
+  <form id="login" class="fields" method="post">
     <label>อีเมลพนักงาน<input name="email" type="email" autocomplete="username" required></label>
     <label>รหัสผ่าน<input name="password" type="password" autocomplete="current-password" required></label>
-    <button>เข้าสู่ระบบ</button>
+    <button disabled>เข้าสู่ระบบ</button>
   </form>
   <div id="staff" hidden>
     <button id="logout" type="button">ออกจากระบบ</button>
@@ -86,6 +86,6 @@ dialog { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); 
     </details>
     <details id="history-panel"><summary>ประวัติขาย</summary><div id="history"></div></details>
   </div>
-  <p id="status" role="status" aria-live="polite"></p>
-</section><main id="sales" hidden><section><div class="intro"><div><h2>สวัสดี ชาละวัน 👋</h2><div class="muted">เลือกเมนูเครื่องดื่มเพื่อเริ่มรายการขาย</div></div></div><input id="search" class="search" placeholder="ค้นหาเมนู เช่น ชาไทย กาแฟ" aria-label="ค้นหาเมนู"><div class="filters" id="filters"></div><div class="grid" id="products"></div></section><aside class="panel" id="order" aria-labelledby="order-title" tabindex="-1"><h2 id="order-title">รายการสั่งซื้อ</h2><div class="muted">ปรับจำนวนได้ก่อนยืนยัน</div><div id="cart" class="cart"></div><div class="total"><span>ยอดรวม</span><span id="total" role="status">฿0</span></div><div class="fields"><label>ช่องทางชำระเงิน<select id="payment"><option value="cash">เงินสด</option><option value="transfer">โอน / พร้อมเพย์</option></select></label><label>หมายเหตุ<input id="note" maxlength="120" placeholder="เช่น ไม่ใส่น้ำแข็ง"></label></div><button class="pay" id="checkout" disabled>ยืนยันรับเงิน</button><div class="footer">ยืนยันเมื่อได้รับเงินแล้วเท่านั้น สำหรับเงินโอนให้ตรวจยอดเข้าจากบัญชีร้าน</div></aside></main><script type="module" src="./pos.js?v=5"></script><script src="./pwa.js" defer></script></body></html>
+  <p id="status" role="status" aria-live="polite">กำลังโหลดระบบ หากค้างให้เปิดหน้านี้ใหม่ขณะออนไลน์</p>
+</section><main id="sales" hidden><section><div class="intro"><div><h2>สวัสดี ชาละวัน 👋</h2><div class="muted">เลือกเมนูเครื่องดื่มเพื่อเริ่มรายการขาย</div></div></div><input id="search" class="search" placeholder="ค้นหาเมนู เช่น ชาไทย กาแฟ" aria-label="ค้นหาเมนู"><div class="filters" id="filters"></div><div class="grid" id="products"></div></section><aside class="panel" id="order" aria-labelledby="order-title" tabindex="-1"><h2 id="order-title">รายการสั่งซื้อ</h2><div class="muted">ปรับจำนวนได้ก่อนยืนยัน</div><div id="cart" class="cart"></div><div class="total"><span>ยอดรวม</span><span id="total" role="status">฿0</span></div><div class="fields"><label>ช่องทางชำระเงิน<select id="payment"><option value="cash">เงินสด</option><option value="transfer">โอน / พร้อมเพย์</option></select></label><label>หมายเหตุ<input id="note" maxlength="120" placeholder="เช่น ไม่ใส่น้ำแข็ง"></label></div><button class="pay" id="checkout" disabled>ยืนยันรับเงิน</button><div class="footer">ยืนยันเมื่อได้รับเงินแล้วเท่านั้น สำหรับเงินโอนให้ตรวจยอดเข้าจากบัญชีร้าน</div></aside></main><script type="module" src="./pos.js?v=6"></script><script src="./pwa.js" defer></script></body></html>
 

@@ -1,4 +1,4 @@
-import { config } from './config.js?v=5';
+import { config } from './config.js?v=6';
 
 const $ = id => document.getElementById(id);
 const levels = { normal: 'หวานปกติ', less: 'หวานน้อย', none: 'ไม่หวาน', extra: 'หวานมาก' };
@@ -28,8 +28,8 @@ async function api(path, { method = 'GET', body, ...extraHeaders } = {}) {
   const response = await fetch(config.url.replace(/\/$/, '') + path, {
     method,
     headers: {
-      apikey: [redacted],
-      ...(session ? { Authorization: '[redacted]' + session.access_token } : {}),
+      apikey: config.publishableKey,
+      ...(session ? { Authorization: ['Bearer', session.access_token].join(' ') } : {}),
       'Content-Type': 'application/json',
       ...extraHeaders
     },
@@ -37,7 +37,9 @@ async function api(path, { method = 'GET', body, ...extraHeaders } = {}) {
   });
   const data = await response.json().catch(() => null);
   if (!response.ok) {
-    const error = new Error(response.status === 401 ? 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง'
+    const loginFailure = path.startsWith('/auth/v1/token') && [400, 401, 403].includes(response.status);
+    const error = new Error(loginFailure ? 'เข้าสู่ระบบไม่ได้ กรุณาตรวจอีเมล รหัสผ่าน และการเปิดใช้งานบัญชีจากอีเมลคำเชิญ'
+      : response.status === 401 ? 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง'
       : response.status === 429 ? 'มีคำขอมากเกินไป โปรดลองใหม่'
       : response.status >= 500 ? 'เซิร์ฟเวอร์ขัดข้อง โปรดลองใหม่' : 'บันทึกหรือโหลดข้อมูลไม่สำเร็จ กรุณาตรวจข้อมูลและสิทธิ์');
     error.rejected = [400, 403, 409, 422].includes(response.status);
@@ -205,10 +207,11 @@ $('login').onsubmit = async event => {
   const form = event.currentTarget;
   const submit = form.querySelector('button');
   submit.disabled = true;
+  status('กำลังเข้าสู่ระบบ…');
   try {
     const values = new FormData(form);
     session = await api('/auth/v1/token?grant_type=password', { method: 'POST', body: {
-      email: values.get('email'), password: [redacted])
+      email: values.get('email').trim(), ['password']: values.get('password')
     } });
     [staff] = await api('/rest/v1/chalawan_staff?select=user_id,manager');
     if (!staff) throw new Error('บัญชีนี้ยังไม่ได้รับสิทธิ์พนักงานของร้าน');
@@ -226,9 +229,9 @@ $('login').onsubmit = async event => {
     status(pending ? 'พบรายการที่ยังยืนยันการบันทึกไม่ได้ กรุณาตรวจสอบรายการเดิม' : '');
   } catch (error) {
     session = staff = undefined;
-    report(error);
+    report(error instanceof TypeError ? new Error('เชื่อมต่อระบบไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่') : error);
   } finally {
-    form.reset();
+    form.elements.namedItem('password').value = '';
     submit.disabled = false;
   }
 };
@@ -245,3 +248,8 @@ if (!config.url || !config.publishableKey) {
   status('ยังไม่ได้ตั้งค่าเชื่อมต่อฐานข้อมูล');
 }
 
+
+else {
+  $('login').querySelector('button').disabled = false;
+  status('');
+}
