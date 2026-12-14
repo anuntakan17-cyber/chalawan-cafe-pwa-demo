@@ -1,1 +1,45 @@
-Y29uc3Qgc2NvcGUgPSBzZWxmLnJlZ2lzdHJhdGlvbi5zY29wZTsKY29uc3QgY2FjaGVQcmVmaXggPSBgY2hhbGF3YW46JHtzY29wZX06YDsKY29uc3QgY2FjaGVOYW1lID0gYCR7Y2FjaGVQcmVmaXh9MWA7CmNvbnN0IG9mZmxpbmVQYWdlID0gbmV3IFVSTCgnaW5kZXguaHRtbCcsIHNjb3BlKS5ocmVmOwpjb25zdCBhc3NldHMgPSBbJ2luZGV4Lmh0bWwnLCAncHdhLmpzJywgJ21hbmlmZXN0LndlYm1hbmlmZXN0JywgJ2ljb24tMTgwLnBuZycsCiAgJ2ljb24tMTkyLnBuZycsICdpY29uLTUxMi5wbmcnXS5tYXAocGF0aCA9PiBuZXcgVVJMKHBhdGgsIHNjb3BlKS5ocmVmKTsKCnNlbGYuYWRkRXZlbnRMaXN0ZW5lcignaW5zdGFsbCcsIGV2ZW50ID0+IHsKICBldmVudC53YWl0VW50aWwoY2FjaGVzLm9wZW4oY2FjaGVOYW1lKS50aGVuKGNhY2hlID0+CiAgICBjYWNoZS5hZGRBbGwoYXNzZXRzLm1hcCh1cmwgPT4gbmV3IFJlcXVlc3QodXJsLCB7IGNhY2hlOiAncmVsb2FkJyB9KSkpCiAgKSk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdhY3RpdmF0ZScsIGV2ZW50ID0+IHsKICBldmVudC53YWl0VW50aWwoKGFzeW5jICgpID0+IHsKICAgIGNvbnN0IGtleXMgPSBhd2FpdCBjYWNoZXMua2V5cygpOwogICAgYXdhaXQgUHJvbWlzZS5hbGwoa2V5cwogICAgICAuZmlsdGVyKGtleSA9PiBrZXkuc3RhcnRzV2l0aChjYWNoZVByZWZpeCkgJiYga2V5ICE9PSBjYWNoZU5hbWUpCiAgICAgIC5tYXAoa2V5ID0+IGNhY2hlcy5kZWxldGUoa2V5KSkpOwogICAgYXdhaXQgc2VsZi5jbGllbnRzLmNsYWltKCk7CiAgfSkoKSk7Cn0pOwoKc2VsZi5hZGRFdmVudExpc3RlbmVyKCdmZXRjaCcsIGV2ZW50ID0+IHsKICBjb25zdCByZXF1ZXN0ID0gZXZlbnQucmVxdWVzdDsKICBpZiAocmVxdWVzdC5tZXRob2QgIT09ICdHRVQnIHx8ICFyZXF1ZXN0LnVybC5zdGFydHNXaXRoKHNjb3BlKSkgcmV0dXJuOwoKICBpZiAocmVxdWVzdC5tb2RlID09PSAnbmF2aWdhdGUnKSB7CiAgICBjb25zdCBwYXRoID0gbmV3IFVSTChyZXF1ZXN0LnVybCkucGF0aG5hbWU7CiAgICBpZiAocGF0aCA9PT0gbmV3IFVSTChzY29wZSkucGF0aG5hbWUgfHwgcGF0aCA9PT0gbmV3IFVSTChvZmZsaW5lUGFnZSkucGF0aG5hbWUpIHsKICAgICAgZXZlbnQucmVzcG9uZFdpdGgoZmV0Y2gocmVxdWVzdCkuY2F0Y2goYXN5bmMgKCkgPT4gewogICAgICAgIGNvbnN0IGNhY2hlID0gYXdhaXQgY2FjaGVzLm9wZW4oY2FjaGVOYW1lKTsKICAgICAgICByZXR1cm4gYXdhaXQgY2FjaGUubWF0Y2gob2ZmbGluZVBhZ2UpIHx8IFJlc3BvbnNlLmVycm9yKCk7CiAgICAgIH0pKTsKICAgIH0KICAgIHJldHVybjsKICB9CgogIGlmIChhc3NldHMuaW5jbHVkZXMocmVxdWVzdC51cmwpKSB7CiAgICBldmVudC5yZXNwb25kV2l0aCgoYXN5bmMgKCkgPT4gewogICAgICBjb25zdCBjYWNoZSA9IGF3YWl0IGNhY2hlcy5vcGVuKGNhY2hlTmFtZSk7CiAgICAgIHJldHVybiBhd2FpdCBjYWNoZS5tYXRjaChyZXF1ZXN0KSB8fCBmZXRjaChyZXF1ZXN0KTsKICAgIH0pKCkpOwogIH0KfSk7
+const scope = self.registration.scope;
+const cachePrefix = `chalawan:${scope}:`;
+const cacheName = `${cachePrefix}1`;
+const offlinePage = new URL('index.html', scope).href;
+const assets = ['index.html', 'pwa.js', 'manifest.webmanifest', 'icon-180.png',
+  'icon-192.png', 'icon-512.png'].map(path => new URL(path, scope).href);
+
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(cacheName).then(cache =>
+    cache.addAll(assets.map(url => new Request(url, { cache: 'reload' })))
+  ));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter(key => key.startsWith(cachePrefix) && key !== cacheName)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || !request.url.startsWith(scope)) return;
+
+  if (request.mode === 'navigate') {
+    const path = new URL(request.url).pathname;
+    if (path === new URL(scope).pathname || path === new URL(offlinePage).pathname) {
+      event.respondWith(fetch(request).catch(async () => {
+        const cache = await caches.open(cacheName);
+        return await cache.match(offlinePage) || Response.error();
+      }));
+    }
+    return;
+  }
+
+  if (assets.includes(request.url)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(cacheName);
+      return await cache.match(request) || fetch(request);
+    })());
+  }
+});

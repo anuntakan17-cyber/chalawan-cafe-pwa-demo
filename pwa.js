@@ -1,1 +1,31 @@
-Y29uc3Qgb3B0aW9ucyA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdpbnN0YWxsLW9wdGlvbnMnKTsKY29uc3QgaW5zdGFsbEJ1dHRvbiA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdpbnN0YWxsLWFwcCcpOwpsZXQgaW5zdGFsbFByb21wdDsKCndpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdiZWZvcmVpbnN0YWxscHJvbXB0JywgZXZlbnQgPT4gewogIGV2ZW50LnByZXZlbnREZWZhdWx0KCk7CiAgaW5zdGFsbFByb21wdCA9IGV2ZW50OwogIGluc3RhbGxCdXR0b24uaGlkZGVuID0gZmFsc2U7Cn0pOwoKaW5zdGFsbEJ1dHRvbi5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIGFzeW5jICgpID0+IHsKICBpZiAoIWluc3RhbGxQcm9tcHQpIHJldHVybjsKICBjb25zdCBwcm9tcHQgPSBpbnN0YWxsUHJvbXB0OwogIGluc3RhbGxQcm9tcHQgPSB1bmRlZmluZWQ7CiAgaW5zdGFsbEJ1dHRvbi5oaWRkZW4gPSB0cnVlOwogIHRyeSB7CiAgICBhd2FpdCBwcm9tcHQucHJvbXB0KCk7CiAgfSBjYXRjaCAoZXJyb3IpIHsKICAgIGNvbnNvbGUud2FybignVGhlIGJyb3dzZXIgY291bGQgbm90IHNob3cgdGhlIGluc3RhbGxhdGlvbiBwcm9tcHQuJywgZXJyb3IpOwogIH0KfSk7Cgp3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcignYXBwaW5zdGFsbGVkJywgKCkgPT4gewogIG9wdGlvbnMuaGlkZGVuID0gdHJ1ZTsKfSk7CgppZiAod2luZG93LmlzU2VjdXJlQ29udGV4dCAmJiAnc2VydmljZVdvcmtlcicgaW4gbmF2aWdhdG9yKSB7CiAgbmF2aWdhdG9yLnNlcnZpY2VXb3JrZXIucmVnaXN0ZXIoJy4vc3cuanMnKS5jYXRjaChlcnJvciA9PiB7CiAgICBjb25zb2xlLndhcm4oJ09mZmxpbmUgc2V0dXAgZmFpbGVkLicsIGVycm9yKTsKICB9KTsKfQ==
+const options = document.getElementById('install-options');
+const installButton = document.getElementById('install-app');
+let installPrompt;
+
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+  installButton.hidden = false;
+});
+
+installButton.addEventListener('click', async () => {
+  if (!installPrompt) return;
+  const prompt = installPrompt;
+  installPrompt = undefined;
+  installButton.hidden = true;
+  try {
+    await prompt.prompt();
+  } catch (error) {
+    console.warn('The browser could not show the installation prompt.', error);
+  }
+});
+
+window.addEventListener('appinstalled', () => {
+  options.hidden = true;
+});
+
+if (window.isSecureContext && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(error => {
+    console.warn('Offline setup failed.', error);
+  });
+}
