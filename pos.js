@@ -1,4 +1,5 @@
 import { config } from './config.js?v=11';
+import { loadCartCore } from './cart-core.js?v=12';
 
 const $ = id => document.getElementById(id);
 const levels = { normal: 'หวานปกติ', less: 'หวานน้อย', none: 'ไม่หวาน', extra: 'หวานมาก' };
@@ -14,6 +15,23 @@ const button = (text, action) => {
   element.onclick = action;
   return element;
 };
+const sweetCodes = { normal: 0, less: 1, none: 2, extra: 3 };
+const cartCore = await loadCartCore().catch(error => {
+  $('status').textContent = 'โหลดระบบตะกร้าไม่ได้ กรุณาเปิดหน้าใหม่ขณะออนไลน์';
+  throw error;
+});
+
+function cartTotal(items) {
+  if (items.length > cartCore.cart_capacity()) return -1;
+  let total = 0;
+  for (const item of items) {
+    if (!Number.isInteger(item.price) || item.price < 0 || item.price > 2147483647) return -1;
+    total = cartCore.add_line(total, item.price, sweetCodes[item.sweet ?? 'normal'] ?? -1);
+    if (total < 0) return -1;
+  }
+  return total;
+}
+
 let session;
 let staff;
 let products = [];
@@ -120,7 +138,7 @@ function renderProducts() {
     const info = node('div');
     info.className = 'info';
     const add = button('เพิ่ม', () => {
-      if (pending || cart.length >= 100) return;
+      if (pending || cart.length >= cartCore.cart_capacity()) return;
       cart.push({ id: p.id, name: p.name, price: p.price_satang, sweet: 'normal' });
       renderCart();
     });
@@ -173,10 +191,11 @@ function renderCart() {
     return row;
   });
   $('cart').replaceChildren(...(rows.length ? rows : [node('p', 'ยังไม่มีรายการ')]));
-  $('total').textContent = money(items.reduce((total, item) => total + item.price, 0));
+  const subtotal = cartTotal(items);
+  $('total').textContent = subtotal < 0 ? 'ตรวจสอบรายการ' : money(subtotal);
   $('cart-jump').textContent = 'ตะกร้า · ' + $('total').textContent;
   $('checkout').textContent = pending && !saving ? 'ตรวจสอบและลองบันทึกอีกครั้ง' : 'ยืนยันรับเงิน';
-  $('checkout').disabled = !items.length || saving;
+  $('checkout').disabled = !items.length || subtotal < 0 || saving;
   $('payment').disabled = Boolean(pending);
   $('note').disabled = Boolean(pending);
 }
@@ -218,7 +237,7 @@ async function history() {
 }
 
 $('checkout').onclick = async () => {
-  if (saving) return;
+  if (saving || cartTotal(pending?.p_items ?? cart) < 0) return;
   if (!pending) {
     const method = $('payment').value === 'cash' ? 'รับเงินสดแล้ว' : 'ตรวจยอดโอนเข้าบัญชีร้านแล้ว';
     if (!confirm('ยืนยันว่า' + method + ' จำนวน ' + $('total').textContent + '?')) return;
