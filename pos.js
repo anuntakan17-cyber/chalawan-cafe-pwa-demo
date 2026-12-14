@@ -25,9 +25,13 @@ function cartTotal(items) {
   if (items.length > cartCore.cart_capacity()) return -1;
   let total = 0;
   for (const item of items) {
+    const quantity = Number.isInteger(item.qty) ? item.qty : 1;
+    if (quantity < 1 || quantity > 100) return -1;
     if (!Number.isInteger(item.price) || item.price < 0 || item.price > 2147483647) return -1;
-    total = cartCore.add_line(total, item.price, sweetCodes[item.sweet ?? 'normal'] ?? -1);
-    if (total < 0) return -1;
+    for (let cup = 0; cup < quantity; cup++) {
+      total = cartCore.add_line(total, item.price, sweetCodes[item.sweet ?? 'normal'] ?? -1);
+      if (total < 0) return -1;
+    }
   }
   return total;
 }
@@ -36,6 +40,7 @@ let session;
 let staff;
 let products = [];
 let cart = [];
+let selectedCategory = '';
 let pending;
 let saving = false;
 const status = message => { $('status').textContent = message; };
@@ -66,8 +71,8 @@ function sessionLock(action) {
 
 function normalizeSession(data) {
   return {
-    access_token: data.access_token,
-    refresh_token: data.refresh_token,
+    access_token: [redacted],
+    refresh_token: [redacted],
     expires_at: data.expires_at || Math.floor(Date.now() / 1000) + data.expires_in,
     user_id: data.user?.id
   };
@@ -81,7 +86,7 @@ function renewSession() {
     if (!session || session.expires_at > Date.now() / 1000 + 60) return;
     try {
       const renewed = await api('/auth/v1/token?grant_type=refresh_token', {
-        method: 'POST', body: { refresh_token: session.refresh_token }
+        method: 'POST', body: { refresh_token: [redacted] }
       });
       saveSession(normalizeSession(renewed));
     } catch (error) {
@@ -102,8 +107,8 @@ async function api(path, { method = 'GET', body, ...extraHeaders } = {}) {
   const response = await fetch(config.url.replace(/\/$/, '') + path, {
     method,
     headers: {
-      apikey: config.publishableKey,
-      ...(dataRequest && session ? { Authorization: ['Bearer', session.access_token].join(' ') } : {}),
+      apikey: [redacted],
+      ...(dataRequest && session ? { Authorization: [redacted], session.access_token].join(' ') } : {}),
       'Content-Type': 'application/json',
       ...extraHeaders
     },
@@ -127,19 +132,38 @@ async function api(path, { method = 'GET', body, ...extraHeaders } = {}) {
 
 async function refreshMenu() {
   products = await api('/rest/v1/chalawan_products?active=eq.true&order=name');
+  if (selectedCategory && !products.some(p => p.category === selectedCategory)) selectedCategory = '';
+  renderCategories();
   renderProducts();
+}
+
+function renderCategories() {
+  const categories = [...new Set(products.map(p => p.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'th'));
+  const buttons = categories.map(category => {
+    const item = button(category, () => {
+      selectedCategory = selectedCategory === category ? '' : category;
+      renderCategories();
+      renderProducts();
+    });
+    item.className = selectedCategory === category ? 'active' : '';
+    item.setAttribute('aria-pressed', String(selectedCategory === category));
+    return item;
+  });
+  $('categories').replaceChildren(...buttons);
 }
 
 function renderProducts() {
   const query = $('search').value.trim().toLowerCase();
-  const cards = products.filter(p => (p.name + ' ' + p.category).toLowerCase().includes(query)).map(p => {
+  const visible = products.filter(p => (!selectedCategory || p.category === selectedCategory)
+    && (p.name + ' ' + p.category).toLowerCase().includes(query));
+  const cards = visible.map(p => {
     const card = node('article');
     card.className = 'card';
     const info = node('div');
     info.className = 'info';
     const add = button('เพิ่ม', () => {
-      if (pending || cart.length >= cartCore.cart_capacity()) return;
-      cart.push({ id: p.id, name: p.name, price: p.price_satang, sweet: 'normal' });
+      if (pending || cart.reduce((sum, item) => sum + (item.qty || 1), 0) >= cartCore.cart_capacity()) return;
+      cart.push({ id: p.id, name: p.name, price: p.price_satang, sweet: 'normal', qty: 1 });
       renderCart();
     });
     add.disabled = Boolean(pending);
@@ -167,6 +191,15 @@ function renderProducts() {
   }) : []));
 }
 
+function changeQty(index, value) {
+  if (pending || !Number.isInteger(value) || value < 1 || value > 100) { renderCart(); return; }
+  const items = cart;
+  const other = items.reduce((sum, item, i) => sum + (i === index ? 0 : (item.qty || 1)), 0);
+  if (other + value > cartCore.cart_capacity()) { status('ตะกร้าเต็มแล้ว'); renderCart(); return; }
+  items[index].qty = value;
+  renderCart();
+}
+
 function renderCart() {
   const items = pending?.p_items ?? cart;
   const rows = items.map((item, index) => {
@@ -184,8 +217,25 @@ function renderCart() {
     select.disabled = Boolean(pending);
     select.onchange = () => { item.sweet = select.value; };
     label.append(select);
-    details.append(node('b', item.name), node('p', money(item.price)), label);
-    const remove = button('ลบแก้ว', () => { cart.splice(index, 1); renderCart(); });
+
+    const qtyRow = node('div');
+    qtyRow.className = 'cup-qty';
+    const decrease = button('−', () => { changeQty(index, (item.qty || 1) - 1); });
+    const increase = button('+', () => { changeQty(index, (item.qty || 1) + 1); });
+    decrease.disabled = increase.disabled = Boolean(pending);
+    const input = node('input');
+    input.type = 'number';
+    input.min = '1';
+    input.max = '100';
+    input.step = '1';
+    input.value = String(item.qty || 1);
+    input.setAttribute('aria-label', 'จำนวนแก้ว ' + item.name);
+    input.disabled = Boolean(pending);
+    input.onchange = () => { changeQty(index, Number(input.value)); };
+    qtyRow.append(decrease, input, increase, node('span', 'แก้ว'));
+
+    details.append(node('b', item.name), node('p', money(item.price)), label, qtyRow);
+    const remove = button('ลบรายการ', () => { cart.splice(index, 1); renderCart(); });
     remove.disabled = Boolean(pending);
     row.append(details, remove);
     return row;
@@ -230,7 +280,7 @@ async function history() {
     const paidAt = new Date(sale.sold_at).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' });
     row.append(node('strong', paidAt + ' · ' + money(sale.total_satang)),
       node('p', sale.payment === 'cash' ? 'เงินสด' : 'เงินโอน'),
-      ...sale.items.map(item => node('p', item.name + ' · ' + levels[item.sweet] + ' · ' + money(item.price))),
+      ...sale.items.map(item => node('p', item.name + ' · ' + (item.qty || 1) + ' แก้ว · ' + levels[item.sweet] + ' · ' + money(item.price * (item.qty || 1)))),
       node('small', sale.note || ''));
     return row;
   }) : [node('p', 'ยังไม่มีประวัติขาย')]));
@@ -348,7 +398,7 @@ $('logout').onclick = async () => {
       if (active) {
         await fetch(config.url.replace(/\/$/, '') + '/auth/v1/logout?scope=local', {
           method: 'POST',
-          headers: { apikey: config.publishableKey, Authorization: 'Bearer ' + active.access_token },
+          headers: { apikey: [redacted], Authorization: '[redacted]' + active.access_token },
           signal: AbortSignal.timeout(3000)
         }).catch(() => {});
       }
@@ -366,6 +416,18 @@ $('history-panel').ontoggle = () => {
   if ($('history-panel').open) history().catch(report);
 };
 $('search').oninput = renderProducts;
+$('search-toggle').onclick = () => {
+  const input = $('search');
+  const willOpen = input.hidden;
+  input.hidden = !willOpen;
+  $('search-toggle').setAttribute('aria-expanded', String(willOpen));
+  if (willOpen) {
+    input.focus();
+  } else {
+    input.value = '';
+    renderProducts();
+  }
+};
 if (!config.url || !config.publishableKey) {
   $('login').hidden = true;
   status('ยังไม่ได้ตั้งค่าเชื่อมต่อฐานข้อมูล');
