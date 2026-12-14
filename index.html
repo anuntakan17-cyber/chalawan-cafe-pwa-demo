@@ -206,6 +206,18 @@ body:has(#sales:not([hidden])) #status:empty { margin: 0; }
   #sales .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #sales .info { padding: 12px; }
 }
+</style><style>
+#staff { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+#personnel-form { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; align-items: end; }
+#personnel-list { list-style: none; padding: 0; }
+#personnel-list li { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid #dce6d9; }
+#personnel-list li span { flex: 1 1 240px; overflow-wrap: anywhere; }
+#personnel-status { overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  #staff { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #staff details:not([open]) { grid-row: auto; }
+  #personnel-form { grid-template-columns: minmax(0, 1fr); }
+}
 </style></head><body><header><div class="brand"><img src="./chalawan-logo.svg" width="44" height="44" alt=""><div><h1>ชาละวัน คาเฟ่</h1><small>CHALAWAN CAFÉ · ระบบขายหน้าร้าน</small></div></div><a class="cart-jump" href="#order" id="cart-jump">ตะกร้า · ฿0</a></header>
 <section class="panel" id="account-panel" style="margin:16px auto;max-width:1120px">
   <div class="login-brand">
@@ -236,8 +248,18 @@ body:has(#sales:not([hidden])) #status:empty { margin: 0; }
       </form>
       <div id="inventory"></div>
     </details>
+    <details id="personnel-panel" hidden>
+      <summary>จัดการบุคลากร</summary>
+      <form id="personnel-form" class="fields">
+        <label>อีเมลบัญชีที่เปิดใช้งานแล้ว<input name="email" type="email" maxlength="254" required></label>
+        <label>สิทธิ์<select name="role"><option value="cashier">พนักงานขาย</option><option value="manager">ผู้จัดการ</option></select></label>
+        <button type="submit">เพิ่มสิทธิ์บุคลากร</button>
+      </form>
+      <p id="personnel-status" role="status"></p>
+      <ul id="personnel-list"></ul>
+    </details>
     <details id="history-panel"><summary>ประวัติขาย</summary><div id="history"></div></details>
   </div>
   <p id="status" role="status" aria-live="polite">กำลังโหลดระบบ หากค้างให้เปิดหน้านี้ใหม่ขณะออนไลน์</p>
-</section><main id="sales" hidden><section><div class="intro"><div><h2>เมนูเครื่องดื่ม</h2><div class="muted">เลือกเมนูเครื่องดื่มเพื่อเริ่มรายการขาย</div></div></div><input id="search" class="search" placeholder="ค้นหาเมนู เช่น ชาไทย กาแฟ" aria-label="ค้นหาเมนู"><div class="grid" id="products"></div></section><aside class="panel" id="order" aria-labelledby="order-title" tabindex="-1"><h2 id="order-title">รายการสั่งซื้อ</h2><div class="muted">ปรับจำนวนได้ก่อนยืนยัน</div><div id="cart" class="cart"></div><div class="total"><span>ยอดรวม</span><span id="total" role="status">฿0</span></div><div class="fields"><label>ช่องทางชำระเงิน<select id="payment"><option value="cash">เงินสด</option><option value="transfer">โอน / พร้อมเพย์</option></select></label><label>หมายเหตุ<input id="note" maxlength="120" placeholder="เช่น ไม่ใส่น้ำแข็ง"></label></div><button class="pay" id="checkout" disabled>ยืนยันรับเงิน</button><div class="footer">ยืนยันเมื่อได้รับเงินแล้วเท่านั้น สำหรับเงินโอนให้ตรวจยอดเข้าจากบัญชีร้าน</div></aside></main><script type="module" src="./pos.js?v=7"></script><script src="./pwa.js" defer></script></body></html>
+</section><main id="sales" hidden><section><div class="intro"><div><h2>เมนูเครื่องดื่ม</h2><div class="muted">เลือกเมนูเครื่องดื่มเพื่อเริ่มรายการขาย</div></div></div><input id="search" class="search" placeholder="ค้นหาเมนู เช่น ชาไทย กาแฟ" aria-label="ค้นหาเมนู"><div class="grid" id="products"></div></section><aside class="panel" id="order" aria-labelledby="order-title" tabindex="-1"><h2 id="order-title">รายการสั่งซื้อ</h2><div class="muted">ปรับจำนวนได้ก่อนยืนยัน</div><div id="cart" class="cart"></div><div class="total"><span>ยอดรวม</span><span id="total" role="status">฿0</span></div><div class="fields"><label>ช่องทางชำระเงิน<select id="payment"><option value="cash">เงินสด</option><option value="transfer">โอน / พร้อมเพย์</option></select></label><label>หมายเหตุ<input id="note" maxlength="120" placeholder="เช่น ไม่ใส่น้ำแข็ง"></label></div><button class="pay" id="checkout" disabled>ยืนยันรับเงิน</button><div class="footer">ยืนยันเมื่อได้รับเงินแล้วเท่านั้น สำหรับเงินโอนให้ตรวจยอดเข้าจากบัญชีร้าน</div></aside></main><script type="module" src="./pos.js?v=10"></script><script src="./pwa.js" defer></script></body></html>
 

@@ -1,4 +1,4 @@
-import { config } from './config.js?v=7';
+import { config } from './config.js?v=10';
 
 const $ = id => document.getElementById(id);
 const levels = { normal: 'หวานปกติ', less: 'หวานน้อย', none: 'ไม่หวาน', extra: 'หวานมาก' };
@@ -43,6 +43,7 @@ async function api(path, { method = 'GET', body, ...extraHeaders } = {}) {
       : response.status === 429 ? 'มีคำขอมากเกินไป โปรดลองใหม่'
       : response.status >= 500 ? 'เซิร์ฟเวอร์ขัดข้อง โปรดลองใหม่' : 'บันทึกหรือโหลดข้อมูลไม่สำเร็จ กรุณาตรวจข้อมูลและสิทธิ์');
     error.rejected = [400, 403, 409, 422].includes(response.status);
+    error.accountUnverified = data?.message === 'Verified account required';
     error.priceChanged = data?.message === 'Product price or availability changed';
     throw error;
   }
@@ -223,6 +224,7 @@ $('login').onsubmit = async event => {
     await refreshMenu();
     $('staff').hidden = false;
     $('product-form').parentElement.hidden = !staff.manager;
+    $('personnel-panel').hidden = !staff.manager;
     $('sales').hidden = false;
     $('login').hidden = true;
     renderCart();
@@ -270,3 +272,66 @@ $('recover').onclick = async () => {
   }
 };
 if (config.url && config.publishableKey) $('recover').disabled = false;
+
+const personnelPanel = $('personnel-panel');
+const personnelForm = $('personnel-form');
+const personnelStatus = message => { $('personnel-status').textContent = message; };
+let personnelBusy = false;
+
+async function loadPersonnel() {
+  const directory = await api('/rest/v1/rpc/chalawan_staff_directory', { method: 'POST', body: {} });
+  const rows = directory.map(person => {
+    const row = node('li');
+    const label = [person.email, person.manager ? 'ผู้จัดการ' : 'พนักงานขาย'];
+    if (!person.confirmed) label.push('รอเปิดใช้งาน');
+    if (person.user_id === staff.user_id) label.push('บัญชีของคุณ');
+    row.append(node('span', label.join(' · ')));
+    if (person.user_id !== staff.user_id) {
+      const nextRole = person.manager ? 'cashier' : 'manager';
+      const roleLabel = person.manager ? 'เปลี่ยนเป็นพนักงานขาย' : 'เปลี่ยนเป็นผู้จัดการ';
+      row.append(button(roleLabel, () => {
+        if (confirm(roleLabel + ' สำหรับ ' + person.email + '?')) changePersonnel(person.email, nextRole);
+      }), button('ยกเลิกสิทธิ์', () => {
+        if (confirm('ยกเลิกสิทธิ์เข้าระบบของ ' + person.email + '?')) changePersonnel(person.email, 'remove');
+      }));
+    }
+    return row;
+  });
+  $('personnel-list').replaceChildren(...rows);
+}
+
+async function changePersonnel(email, action) {
+  if (personnelBusy) return false;
+  personnelBusy = true;
+  const submit = personnelForm.querySelector('button');
+  submit.disabled = true;
+  try {
+    await api('/rest/v1/rpc/chalawan_staff_manage', {
+      method: 'POST', body: { p_email: email, p_action: action }
+    });
+    personnelStatus('ปรับสิทธิ์แล้ว');
+    await loadPersonnel().catch(() => personnelStatus('ปรับสิทธิ์แล้ว แต่โหลดรายชื่อใหม่ไม่สำเร็จ'));
+    return true;
+  } catch (error) {
+    personnelStatus(error.accountUnverified ? 'อีเมลนี้ต้องเปิดใช้บัญชีชาละวันก่อนจึงจะเพิ่มสิทธิ์ได้' : error.message);
+    return false;
+  } finally {
+    submit.disabled = false;
+    personnelBusy = false;
+  }
+}
+
+personnelPanel.ontoggle = () => {
+  if (!personnelPanel.open || !staff?.manager) return;
+  personnelStatus('กำลังโหลดรายชื่อ…');
+  loadPersonnel().then(() => personnelStatus('')).catch(error => personnelStatus(error.message));
+};
+
+personnelForm.onsubmit = async event => {
+  event.preventDefault();
+  const values = new FormData(personnelForm);
+  const email = values.get('email').trim();
+  const role = values.get('role');
+  if (role === 'manager' && !confirm('กำหนดสิทธิ์ผู้จัดการให้ ' + email + '?')) return;
+  if (await changePersonnel(email, role)) personnelForm.reset();
+};
