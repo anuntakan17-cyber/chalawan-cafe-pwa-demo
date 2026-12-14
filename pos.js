@@ -65,8 +65,17 @@ function saveSession(value) {
   } catch { /* The current tab can still operate with its in-memory session. */ }
 }
 
+function withTimeout(promise, message) {
+  let timer;
+  return Promise.race([
+    Promise.resolve(promise).finally(() => clearTimeout(timer)),
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), 12000); })
+  ]);
+}
+
 function sessionLock(action) {
-  return navigator.locks ? navigator.locks.request(sessionKey, action) : action();
+  const run = navigator.locks ? navigator.locks.request(sessionKey, action) : action();
+  return withTimeout(run, 'เชื่อมต่อระบบไม่ได้ กรุณาลองใหม่');
 }
 
 function normalizeSession(data) {
@@ -101,10 +110,21 @@ function renewSession() {
   return sessionRefresh;
 }
 
+const REQUEST_TIMEOUT_MS = 12000;
+const slowNetworkError = () => new Error('เชื่อมต่อระบบไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่');
+function fetchWithTimeout(url, options) {
+  if (AbortSignal.timeout) return fetch(url, { ...options, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  return fetch(url, { ...options, signal: controller.signal }).finally(() => clearTimeout(timer));
+}
+
 async function api(path, { method = 'GET', body, ...extraHeaders } = {}) {
   const dataRequest = path.startsWith('/rest/');
   if (dataRequest) await renewSession();
-  const response = await fetch(config.url.replace(/\/$/, '') + path, {
+  let response;
+  try {
+  const response = await fetchWithTimeout(config.url.replace(/\/$/, '') + path, {
     method,
     headers: {
       apikey: [redacted],
@@ -113,7 +133,11 @@ async function api(path, { method = 'GET', body, ...extraHeaders } = {}) {
       ...extraHeaders
     },
     body: body === undefined ? undefined : JSON.stringify(body)
-  });
+  }
+  } catch (error) {
+    if (error?.name === 'TimeoutError' || error?.name === 'AbortError') throw slowNetworkError();
+    throw error;
+  }
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     const loginFailure = path.startsWith('/auth/v1/token') && [400, 401, 403].includes(response.status);
@@ -355,12 +379,17 @@ async function restoreRegister() {
   const submit = $('login').querySelector('button');
   if (!session) return;
   submit.disabled = true;
-  status('กำลังกู้คืนการเข้าสู่ระบบ…');
+  status('กำลังเข้าสู่ระบบจากสถานะเดิม กรุณารอสักครู่…');
   try {
     await openRegister();
   } catch (error) {
-    session = staff = undefined;
-    report(error instanceof TypeError ? new Error('เชื่อมต่อระบบไม่ได้ สถานะเข้าสู่ระบบยังถูกเก็บไว้ ลองเปิดหน้าใหม่เมื่อออนไลน์') : error);
+    const offline = error?.name === 'TimeoutError' || error?.name === 'AbortError' || error instanceof TypeError;
+    if (offline) {
+      report(new Error('เชื่อมต่อระบบไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วกดเข้าสู่ระบบอีกครั้ง (ข้อมูลเข้าสู่ระบบยังเก็บไว้)'));
+    } else {
+      session = staff = undefined;
+      report(error);
+    }
   } finally {
     submit.disabled = false;
   }
