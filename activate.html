@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>ตั้งรหัสผ่าน | ชาละวัน คาเฟ่</title>
+<style>
+body{background:#f6f3eb;color:#21483d;font:1rem system-ui;margin:24px}
+main{background:white;border-radius:16px;margin:8vh auto;padding:24px;max-width:32rem}
+label,input,button{display:block;margin:8px 0}button,input{min-height:44px;font:inherit;box-sizing:border-box;width:100%}
+</style>
+</head>
+<body><main><h1>ตั้งรหัสผ่านบัญชีชาละวัน</h1>
+<p id="status" role="status">เปิดหน้านี้จากลิงก์คำเชิญในอีเมล</p>
+<form id="setup" hidden>
+<label>รหัสผ่านใหม่<input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
+<label>ยืนยันรหัสผ่านใหม่<input name="confirmation" type="password" autocomplete="new-password" minlength="12" required></label>
+<button>บันทึกรหัสผ่าน</button>
+</form>
+<a href="./">ไปที่หน้าเข้าสู่ระบบ</a>
+</main><script type="module" src="./activate.js"></script></body></html>
