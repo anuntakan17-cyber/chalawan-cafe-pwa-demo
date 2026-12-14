@@ -1,3 +1,1 @@
-if (window.isSecureContext && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(console.warn);
-}
+aWYgKHdpbmRvdy5pc1NlY3VyZUNvbnRleHQgJiYgJ3NlcnZpY2VXb3JrZXInIGluIG5hdmlnYXRvcikgewogIG5hdmlnYXRvci5zZXJ2aWNlV29ya2VyLnJlZ2lzdGVyKCcuL3N3LmpzJykuY2F0Y2goY29uc29sZS53YXJuKTsKfQ0K
