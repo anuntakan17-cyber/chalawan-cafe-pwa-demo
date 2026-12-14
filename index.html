@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ชาละวัน คาเฟ่ | ระบบขายหน้าร้าน</title><style>
 :root{font-family:Tahoma,system-ui,sans-serif;color:#34251e;background:#f7f3ec}*{box-sizing:border-box}body{margin:0}header{background:#344e40;color:white;padding:18px clamp(18px,4vw,56px);display:flex;align-items:center;justify-content:space-between;gap:15px}header h1{font-size:21px;margin:0}header small{color:#d9e6d4}main{max-width:1500px;margin:auto;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px}.intro{display:flex;justify-content:space-between;align-items:end;gap:15px}.intro h2{font-size:28px;margin:0 0 8px}.muted{color:#796d62;font-size:14px}.notice{background:#fff5dc;color:#785319;padding:12px 16px;border-radius:12px;font-size:14px;margin:18px 0}.search{width:100%;border:1px solid #e1d8cb;background:white;border-radius:12px;padding:14px;font-size:15px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.filters button,button{cursor:pointer;font:inherit}.filters button{border:1px solid #e2dacd;border-radius:30px;padding:9px 16px;background:white;color:#594a3f}.filters button.active{background:#344e40;color:white;border-color:#344e40}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}.card{background:white;border:1px solid #eee5d8;border-radius:17px;overflow:hidden}.art{height:112px;display:grid;place-items:center;font-size:52px;background:#efe2cf}.card:nth-child(3n+2) .art{background:#e4ebdc}.card:nth-child(3n) .art{background:#f2ded6}.info{padding:14px}.info strong{display:block;min-height:42px}.price{color:#a45a2e;font-weight:bold}.add{float:right;border:0;border-radius:9px;background:#344e40;color:white;width:32px;height:32px;font-size:20px}.panel{background:white;border:1px solid #eee5d8;border-radius:18px;padding:22px;height:fit-content;position:sticky;top:20px}.panel h2{margin:0;font-size:21px}.cart{min-height:140px;margin:18px 0}.empty{color:#968b7f;text-align:center;padding:36px 0}.line{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #f1ebe3;padding:12px 0}.line small{color:#82766a}.qty{display:flex;align-items:center;gap:9px}.qty button{border:1px solid #e7dfd4;background:white;border-radius:7px;width:28px;height:28px}.total{display:flex;justify-content:space-between;font-size:20px;font-weight:bold;border-top:1px solid #e8dfd3;padding:18px 0}.fields{display:grid;gap:10px}.fields label{font-size:14px;font-weight:bold}.fields select,.fields input{width:100%;padding:11px;border:1px solid #e3d9ca;border-radius:9px;background:white;font:inherit}.pay{width:100%;border:0;background:#b56b3b;color:white;padding:15px;border-radius:11px;font-weight:bold;margin-top:16px}.pay:disabled{opacity:.5;cursor:not-allowed}.footer{font-size:12px;color:#8b7f73;margin-top:12px;line-height:1.6}dialog{border:0;border-radius:16px;padding:25px;max-width:420px;box-shadow:0 12px 80px #0003}dialog::backdrop{background:#0008}dialog button{border:0;background:#344e40;color:white;padding:10px 20px;border-radius:8px}@media(max-width:800px){main{grid-template-columns:1fr;padding:16px}.panel{position:static}header{padding:15px 18px}.intro h2{font-size:23px}}
-</style><style>
+
 /* Layout and touch controls */
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
   outline: 2px solid #344e40;
@@ -17,7 +17,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .line > div:first-child { min-width: 0; overflow-wrap: anywhere; }
 .cart-jump { display: none; }
 .empty { color: #796d62; }
-dialog { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; overflow-wrap: anywhere; }
+dialog { width: min(420px, calc(100dvh - 24px)); max-height: calc(100dvh - 24px); overflow: auto; overflow-wrap: anywhere; }
 
 @media (min-width: 801px) and (max-width: 1100px) {
   main { grid-template-columns: minmax(0, 1fr) minmax(295px, 36%); gap: 16px; padding: 18px; }
@@ -225,6 +225,9 @@ body:has(#sales:not([hidden])) #status:empty { margin: 0; }
   border-color: #c7933a;
 }
 #logout:hover:not(:disabled) { background: #d8b26c; }
+@media (max-width: 680px) {
+  #logout { padding-inline: 5px; font-size: 13px; }
+}
 </style></head><body><header><div class="brand"><img src="./chalawan-logo.svg" width="44" height="44" alt=""><div><h1>ชาละวัน คาเฟ่</h1><small>CHALAWAN CAFÉ · ระบบขายหน้าร้าน</small></div></div><a class="cart-jump" href="#order" id="cart-jump">ตะกร้า · ฿0</a></header>
 <section class="panel" id="account-panel" style="margin:16px auto;max-width:1120px">
   <div class="login-brand">
