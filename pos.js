@@ -1,4 +1,4 @@
-import { config } from './config.js?v=10';
+import { config } from './config.js?v=11';
 
 const $ = id => document.getElementById(id);
 const levels = { normal: 'หวานปกติ', less: 'หวานน้อย', none: 'ไม่หวาน', extra: 'หวานมาก' };
@@ -24,12 +24,68 @@ const status = message => { $('status').textContent = message; };
 const report = error => status(error.message);
 const pendingKey = () => 'chalawan-pending:' + staff.user_id;
 
+const sessionKey = 'chalawan-session:' + config.url;
+let sessionRefresh;
+
+function readSession() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(sessionKey));
+    if (saved?.access_token && saved.refresh_token && Number.isFinite(saved.expires_at)) return saved;
+  } catch { /* Storage may be blocked. */ }
+}
+
+function saveSession(value) {
+  session = value;
+  try {
+    if (value) localStorage.setItem(sessionKey, JSON.stringify(value));
+    else localStorage.removeItem(sessionKey);
+  } catch { /* The current tab can still operate with its in-memory session. */ }
+}
+
+function sessionLock(action) {
+  return navigator.locks ? navigator.locks.request(sessionKey, action) : action();
+}
+
+function normalizeSession(data) {
+  return {
+    access_token: data.access_token,
+    refresh_token: data.refresh_token,
+    expires_at: data.expires_at || Math.floor(Date.now() / 1000) + data.expires_in,
+    user_id: data.user?.id
+  };
+}
+
+function renewSession() {
+  if (!session) return;
+  sessionRefresh ??= sessionLock(async () => {
+    const saved = readSession();
+    if (saved?.user_id === session?.user_id && saved) session = saved;
+    if (!session || session.expires_at > Date.now() / 1000 + 60) return;
+    try {
+      const renewed = await api('/auth/v1/token?grant_type=refresh_token', {
+        method: 'POST', body: { refresh_token: session.refresh_token }
+      });
+      saveSession(normalizeSession(renewed));
+    } catch (error) {
+      if ([400, 401, 403].includes(error.httpStatus)) {
+        saveSession(undefined);
+        if (staff) location.reload();
+        throw new Error('การเข้าสู่ระบบหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+      }
+      throw error;
+    }
+  }).finally(() => { sessionRefresh = undefined; });
+  return sessionRefresh;
+}
+
 async function api(path, { method = 'GET', body, ...extraHeaders } = {}) {
+  const dataRequest = path.startsWith('/rest/');
+  if (dataRequest) await renewSession();
   const response = await fetch(config.url.replace(/\/$/, '') + path, {
     method,
     headers: {
       apikey: config.publishableKey,
-      ...(session ? { Authorization: ['Bearer', session.access_token].join(' ') } : {}),
+      ...(dataRequest && session ? { Authorization: ['Bearer', session.access_token].join(' ') } : {}),
       'Content-Type': 'application/json',
       ...extraHeaders
     },
@@ -42,6 +98,7 @@ async function api(path, { method = 'GET', body, ...extraHeaders } = {}) {
       : response.status === 401 ? 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบอีกครั้ง'
       : response.status === 429 ? 'มีคำขอมากเกินไป โปรดลองใหม่'
       : response.status >= 500 ? 'เซิร์ฟเวอร์ขัดข้อง โปรดลองใหม่' : 'บันทึกหรือโหลดข้อมูลไม่สำเร็จ กรุณาตรวจข้อมูลและสิทธิ์');
+    error.httpStatus = response.status;
     error.rejected = [400, 403, 409, 422].includes(response.status);
     error.accountUnverified = data?.message === 'Verified account required';
     error.priceChanged = data?.message === 'Product price or availability changed';
@@ -203,6 +260,43 @@ $('checkout').onclick = async () => {
   }
 };
 
+async function openRegister() {
+  [staff] = await api('/rest/v1/chalawan_staff?select=user_id,manager');
+  if (!staff) {
+    saveSession(undefined);
+    throw new Error('บัญชีนี้ยังไม่ได้รับสิทธิ์พนักงานของร้าน');
+  }
+  pending = JSON.parse(sessionStorage.getItem(pendingKey()) || 'null');
+  if (pending) {
+    $('payment').value = pending.p_payment;
+    $('note').value = pending.p_note;
+  }
+  await refreshMenu();
+  $('staff').hidden = false;
+  $('product-form').parentElement.hidden = !staff.manager;
+  $('personnel-panel').hidden = !staff.manager;
+  $('sales').hidden = false;
+  $('login').hidden = true;
+  renderCart();
+  status(pending ? 'พบรายการที่ยังยืนยันการบันทึกไม่ได้ กรุณาตรวจสอบรายการเดิม' : '');
+}
+
+async function restoreRegister() {
+  session = readSession();
+  const submit = $('login').querySelector('button');
+  if (!session) return;
+  submit.disabled = true;
+  status('กำลังกู้คืนการเข้าสู่ระบบ…');
+  try {
+    await openRegister();
+  } catch (error) {
+    session = staff = undefined;
+    report(error instanceof TypeError ? new Error('เชื่อมต่อระบบไม่ได้ สถานะเข้าสู่ระบบยังถูกเก็บไว้ ลองเปิดหน้าใหม่เมื่อออนไลน์') : error);
+  } finally {
+    submit.disabled = false;
+  }
+}
+
 $('login').onsubmit = async event => {
   event.preventDefault();
   const form = event.currentTarget;
@@ -211,24 +305,11 @@ $('login').onsubmit = async event => {
   status('กำลังเข้าสู่ระบบ…');
   try {
     const values = new FormData(form);
-    session = await api('/auth/v1/token?grant_type=password', { method: 'POST', body: {
+    session = normalizeSession(await api('/auth/v1/token?grant_type=password', { method: 'POST', body: {
       email: values.get('email').trim(), ['password']: values.get('password')
-    } });
-    [staff] = await api('/rest/v1/chalawan_staff?select=user_id,manager');
-    if (!staff) throw new Error('บัญชีนี้ยังไม่ได้รับสิทธิ์พนักงานของร้าน');
-    pending = JSON.parse(sessionStorage.getItem(pendingKey()) || 'null');
-    if (pending) {
-      $('payment').value = pending.p_payment;
-      $('note').value = pending.p_note;
-    }
-    await refreshMenu();
-    $('staff').hidden = false;
-    $('product-form').parentElement.hidden = !staff.manager;
-    $('personnel-panel').hidden = !staff.manager;
-    $('sales').hidden = false;
-    $('login').hidden = true;
-    renderCart();
-    status(pending ? 'พบรายการที่ยังยืนยันการบันทึกไม่ได้ กรุณาตรวจสอบรายการเดิม' : '');
+    } }));
+    saveSession(session);
+    await openRegister();
   } catch (error) {
     session = staff = undefined;
     report(error instanceof TypeError ? new Error('เชื่อมต่อระบบไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่') : error);
@@ -238,9 +319,30 @@ $('login').onsubmit = async event => {
   }
 };
 
-$('logout').onclick = () => {
-  if (!saving) location.reload();
+$('logout').onclick = async () => {
+  if (saving) return;
+  $('logout').disabled = true;
+  try {
+    await sessionLock(async () => {
+      const active = readSession() || session;
+      saveSession(undefined);
+      if (active) {
+        await fetch(config.url.replace(/\/$/, '') + '/auth/v1/logout?scope=local', {
+          method: 'POST',
+          headers: { apikey: config.publishableKey, Authorization: 'Bearer ' + active.access_token },
+          signal: AbortSignal.timeout(3000)
+        }).catch(() => {});
+      }
+    });
+  } finally {
+    location.reload();
+  }
 };
+window.addEventListener('storage', event => {
+  if (event.key !== sessionKey || !session) return;
+  const saved = readSession();
+  if (!saved || saved.user_id !== session.user_id) location.reload();
+});
 $('history-panel').ontoggle = () => {
   if ($('history-panel').open) history().catch(report);
 };
@@ -335,3 +437,5 @@ personnelForm.onsubmit = async event => {
   if (role === 'manager' && !confirm('กำหนดสิทธิ์ผู้จัดการให้ ' + email + '?')) return;
   if (await changePersonnel(email, role)) personnelForm.reset();
 };
+
+if (config.url && config.publishableKey) restoreRegister();
