@@ -1,1 +1,308 @@
-test
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ชาละวัน คาเฟ่ | ระบบขายหน้าร้าน</title><style>
+:root{font-family:Tahoma,system-ui,sans-serif;color:#34251e;background:#f7f3ec}*{box-sizing:border-box}body{margin:0}header{background:#344e40;color:white;padding:18px clamp(18px,4vw,56px);display:flex;align-items:center;justify-content:space-between;gap:15px}header h1{font-size:21px;margin:0}header small{color:#d9e6d4}main{max-width:1500px;margin:auto;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px}.intro{display:flex;justify-content:space-between;align-items:end;gap:15px}.intro h2{font-size:28px;margin:0 0 8px}.muted{color:#796d62;font-size:14px}.notice{background:#fff5dc;color:#785319;padding:12px 16px;border-radius:12px;font-size:14px;margin:18px 0}.search{width:100%;border:1px solid #e1d8cb;background:white;border-radius:12px;padding:14px;font-size:15px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.filters button,button{cursor:pointer;font:inherit}.filters button{border:1px solid #e2dacd;border-radius:30px;padding:9px 16px;background:white;color:#594a3f}.filters button.active{background:#344e40;color:white;border-color:#344e40}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}.card{background:white;border:1px solid #eee5d8;border-radius:17px;overflow:hidden}.art{height:112px;display:grid;place-items:center;font-size:52px;background:#efe2cf}.card:nth-child(3n+2) .art{background:#e4ebdc}.card:nth-child(3n) .art{background:#f2ded6}.info{padding:14px}.info strong{display:block;min-height:42px}.price{color:#a45a2e;font-weight:bold}.add{float:right;border:0;border-radius:9px;background:#344e40;color:white;width:32px;height:32px;font-size:20px}.panel{background:white;border:1px solid #eee5d8;border-radius:18px;padding:22px;height:fit-content;position:sticky;top:20px}.panel h2{margin:0;font-size:21px}.cart{min-height:140px;margin:18px 0}.empty{color:#968b7f;text-align:center;padding:36px 0}.line{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #f1ebe3;padding:12px 0}.line small{color:#82766a}.qty{display:flex;align-items:center;gap:9px}.qty button{border:1px solid #e7dfd4;background:white;border-radius:7px;width:28px;height:28px}.total{display:flex;justify-content:space-between;font-size:20px;font-weight:bold;border-top:1px solid #e8dfd3;padding:18px 0}.fields{display:grid;gap:10px}.fields label{font-size:14px;font-weight:bold}.fields select,.fields input{width:100%;padding:11px;border:1px solid #e3d9ca;border-radius:9px;background:white;font:inherit}.pay{width:100%;border:0;background:#b56b3b;color:white;padding:15px;border-radius:11px;font-weight:bold;margin-top:16px}.pay:disabled{opacity:.5;cursor:not-allowed}.footer{font-size:12px;color:#8b7f73;margin-top:12px;line-height:1.6}dialog{border:0;border-radius:16px;padding:25px;max-width:420px;box-shadow:0 12px 80px #0003}dialog::backdrop{background:#0008}dialog button{border:0;background:#344e40;color:white;padding:10px 20px;border-radius:8px}@media(max-width:800px){main{grid-template-columns:1fr;padding:16px}.panel{position:static}header{padding:15px 18px}.intro h2{font-size:23px}}
+
+/* Layout and touch controls */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid #344e40;
+  outline-offset: 3px;
+}
+.filters button, .add, .qty button, dialog button { min-height: 44px; }
+.add, .qty button { width: 44px; }
+.search, .fields select, .fields input { font-size: 16px; }
+.info { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.info strong { grid-column: 1 / -1; overflow-wrap: anywhere; }
+.add { float: none; }
+.qty { flex: none; }
+.line > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+.cart-jump { display: none; }
+.empty { color: #796d62; }
+dialog { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; overflow-wrap: anywhere; }
+
+@media (min-width: 801px) and (max-width: 1100px) {
+  main { grid-template-columns: minmax(0, 1fr) minmax(295px, 36%); gap: 16px; padding: 18px; }
+  .panel { padding: 16px; }
+}
+
+@media (max-width: 800px) {
+  header { position: sticky; top: 0; z-index: 1; padding: 8px 16px; gap: 8px; }
+  header h1 { font-size: clamp(16px, 4.7vw, 21px); }
+  header > small { display: none; }
+  header div small { font-size: 11px; }
+  .cart-jump {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    min-height: 44px;
+    padding: 4px 10px;
+    border-radius: 9px;
+    background: #fff;
+    color: #344e40;
+    font-weight: bold;
+    text-decoration: none;
+  }
+  .cart-jump:focus-visible { outline-color: #fff; }
+  .panel { padding: 16px; scroll-margin-top: 100px; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 145px), 1fr)); gap: 10px; }
+}
+
+@media (max-width: 480px) {
+  main { padding: 12px; gap: 16px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .art { height: 88px; font-size: 42px; }
+  .info { padding: 10px; }
+}
+</style><style>
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand img { flex: none; width: 44px; height: 44px; border-radius: 12px; }
+.brand small { display: block; }
+@media (max-width: 480px) {
+  .brand { gap: 7px; }
+  .brand img { width: 34px; height: 34px; border-radius: 9px; }
+}
+</style><link rel="icon" type="image/svg+xml" href="./chalawan-logo.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<meta name="theme-color" content="#21483d">
+<style>[hidden]{display:none!important} summary{cursor:pointer;padding:12px 0} .line select{margin-top:6px;max-width:100%;min-height:44px} #inventory button{margin:4px} #history article{border-top:1px solid #ddd;padding:8px 0}</style><style>
+body:has(#login:not([hidden])) {
+  background: radial-gradient(ellipse at 10% 0%, #e3ebdf, transparent 55%), #f7f3ec;
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+}
+body:has(#login:not([hidden])) > header { display: none; }
+body > #account-panel:has(#login:not([hidden])) {
+  position: static;
+  width: min(920px, calc(100% - 40px));
+  margin: 24px auto !important;
+  padding: 0;
+  border: 1px solid #e3ded2;
+  border-radius: 24px;
+  box-shadow: 0 22px 62px #273c3018;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+}
+.login-brand { display: none; }
+#account-panel:has(#login:not([hidden])) .login-brand {
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: #f9ebd5;
+  background: radial-gradient(circle at 50% 42%, #3f6250 0%, #294637 52%, #213a2e 100%);
+  padding: 48px 20px;
+}
+.login-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 168px;
+  aspect-ratio: 1;
+  margin: 0 auto 24px;
+  border: 1px solid #f4dfb862;
+  border-radius: 50%;
+  box-shadow: 0 0 0 16px #f4dfb810, 0 0 0 32px #f4dfb80a;
+}
+.login-brand-mark img { display: block; width: 126px; height: 126px; border-radius: 26px; }
+.login-brand strong { display: block; font-size: clamp(22px, 4vw, 34px); }
+.login-brand p { margin: 6px 0 0; color: #f0dac0; font-size: 13px; letter-spacing: 0.13em; }
+#login { padding: clamp(32px, 6vw, 60px) clamp(28px, 5vw, 54px) 20px; gap: 16px; }
+#login h2 { margin: 0; color: #253f34; font-size: clamp(27px, 5vw, 38px); line-height: 1.25; }
+#login .login-description { margin: 8px 0 6px; color: #645b50; font-size: 15px; line-height: 1.55; }
+#login label { display: grid; gap: 7px; color: #342b24; }
+#login input { min-height: 50px; padding: 11px 14px; border: 1px solid #c7cfc4; border-radius: 12px; background: #fafbf8; }
+#login input:focus-visible, #login button:focus-visible { outline: 2px solid #426653; outline-offset: 3px; }
+#login button { min-height: 48px; border-radius: 12px; font-weight: 700; }
+#login button[type="submit"] { background: #294b39; color: #fff; border: 1px solid #294b39; }
+#login button[type="submit"]:hover:not(:disabled) { background: #1d382b; }
+#login button:disabled { opacity: .6; cursor: not-allowed; }
+#account-panel:has(#login:not([hidden])) #status {
+  grid-column: 2;
+  margin: 0 clamp(28px, 5vw, 54px) 28px;
+  color: #55351e;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#account-panel:has(#login:not([hidden])) #status:not(:empty) { background: #fff2dc; padding: 10px 12px; border-radius: 10px; }
+@media (max-width: 640px) {
+  body > #account-panel:has(#login:not([hidden])) { width: calc(100% - 24px); grid-template-columns: minmax(0, 1fr); border-radius: 20px; }
+  #account-panel:has(#login:not([hidden])) .login-brand { grid-row: auto; padding: 22px; }
+  .login-brand-mark { width: 74px; margin: 0 auto 8px; box-shadow: 0 0 0 8px #f4dfb810; }
+  .login-brand-mark img { width: 54px; height: 54px; border-radius: 12px; }
+  #login { padding: 24px 20px 12px; }
+  #account-panel:has(#login:not([hidden])) #status { grid-column: 1; margin: 0 20px 16px; }
+}
+</style><style>
+body:has(#sales:not([hidden])) {
+  background: radial-gradient(ellipse at top left, #e8eee4, transparent 55%), #f7f3ec;
+}
+body:has(#sales:not([hidden])) > header { background: #253f34; }
+body:has(#sales:not([hidden])) > #account-panel {
+  position: static;
+  width: min(1452px, calc(100% - 48px));
+  max-width: none !important;
+  margin: 20px auto 0 !important;
+  padding: 10px 16px;
+  border-color: #e3e8de;
+  border-radius: 16px;
+}
+#staff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 8px 16px; align-items: start; }
+#staff details { min-width: 0; }
+#staff details[open] { grid-column: 1 / -1; grid-row: auto; }
+#staff details:not([open]) { grid-row: 1; }
+#staff summary { min-height: 44px; padding: 10px 12px; border-radius: 10px; color: #264536; font-weight: 700; }
+#staff summary:hover, #staff details[open] summary { background: #edf3ea; }
+#logout { grid-column: 3; grid-row: 1; }
+#staff button, #sales .card button, #order .line button {
+  min-height: 44px; padding: 8px 14px; border: 1px solid #cbd7cd; border-radius: 10px;
+  color: #254737; background: #f1f6ef; font-weight: 700;
+}
+#staff button:hover:not(:disabled), #order .line button:hover:not(:disabled) { background: #e5eee2; }
+#staff #product-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 12px 0; }
+#staff #product-form label { min-width: 0; }
+#staff #product-form button[type="submit"] { background: #294b39; color: white; }
+#inventory > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid #e7ebe3; }
+#inventory strong { flex: 1 1 120px; overflow-wrap: anywhere; }
+#inventory button { margin: 0; }
+body:has(#sales:not([hidden])) #status { color: #594022; margin: 8px 0 0; }
+body:has(#sales:not([hidden])) #status:empty { margin: 0; }
+#sales { grid-template-columns: minmax(0, 1fr) minmax(300px, 345px); }
+#sales .intro { margin-bottom: 14px; color: #253f34; }
+#sales .search { min-height: 50px; border-color: #cbd7cd; }
+.menu-tools { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.menu-tools .search { margin: 0; flex: 1; min-width: 0; }
+.search-toggle {
+  flex: none; min-width: 50px; min-height: 50px; border: 1px solid #cbd7cd;
+  border-radius: 12px; background: #fff; color: #253f34; font-size: 21px;
+  display: grid; place-items: center; cursor: pointer;
+}
+.search-toggle[aria-expanded="true"] { background: #294b39; color: #fff; border-color: #294b39; }
+.categories { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.categories button {
+  min-height: 40px; padding: 8px 15px; border: 1px solid #cbd7cd; border-radius: 30px;
+  background: #fff; color: #254737; font-weight: 700; cursor: pointer;
+}
+.categories button.active { background: #294b39; color: #fff; border-color: #294b39; }
+#sales .grid { margin-top: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); }
+#sales .card { display: grid; border: 1px solid #e1e8de; box-shadow: 0 3px 10px #273c3008; }
+#sales .info {
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto auto;
+  gap: 8px; padding: 14px; align-items: start;
+}
+#sales .info strong { min-height: 0; color: #253f34; line-height: 1.4; }
+#sales .info p { margin: 0; color: #5c635a; overflow-wrap: anywhere; line-height: 1.45; }
+#sales .card button { width: 100%; background: #294b39; color: white; border-color: #294b39; }
+#sales .card button:hover:not(:disabled), #order .pay:hover:not(:disabled) { background: #1c3729; }
+#sales button:disabled { opacity: .6; cursor: not-allowed; }
+#order { border-color: #dce5d9; box-shadow: 0 10px 32px #273c3010; }
+#order h2 { color: #253f34; }
+#order .cart { min-height: 0; }
+#order .cart > p { text-align: center; background: #f0f4ee; padding: 18px 10px; border-radius: 12px; color: #49584a; }
+#order .line p { margin: 4px 0; }
+#order .line label { display: grid; font-size: 14px; color: #4a5749; }
+.cup-qty { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.cup-qty button {
+  flex: none; width: 36px; height: 36px; border: 1px solid #cbd7cd;
+  border-radius: 8px; background: #fff; color: #254737; font-size: 18px; font-weight: 700;
+}
+.cup-qty input {
+  width: 58px; min-height: 36px; text-align: center; padding: 4px;
+  border: 1px solid #cbd7cd; border-radius: 8px; font: inherit; font-size: 16px; background: #fff;
+}
+.cup-qty span { font-size: 13px; color: #4a5749; }
+#order .line select { width: 100%; padding: 6px; font: inherit; font-size: 16px; border: 1px solid #cbd7cd; border-radius: 8px; background: white; }
+#order .line button { flex: none; }
+#order .total { color: #253f34; }
+#order .pay { background: #294b39; }
+@media (max-width: 800px) {
+  body:has(#sales:not([hidden])) > #account-panel { width: calc(100% - 32px); margin-top: 12px !important; }
+  #sales { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  body:has(#sales:not([hidden])) > #account-panel { width: calc(100% - 24px); padding: 8px; }
+  #staff { gap: 4px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+  #staff summary, #staff #logout { padding-inline: 5px; font-size: 13px; }
+  #staff #product-form { grid-template-columns: minmax(0, 1fr); }
+  #sales .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #sales .info { padding: 12px; }
+}
+</style><style>
+#staff { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+#personnel-form { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; align-items: end; }
+#personnel-list { list-style: none; padding: 0; }
+#personnel-list li { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid #dce6d9; }
+#personnel-list li span { flex: 1 1 240px; overflow-wrap: anywhere; }
+#personnel-status { overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  #staff { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #staff details:not([open]) { grid-row: auto; }
+  #personnel-form { grid-template-columns: minmax(0, 1fr); }
+}
+#logout {
+  display: block;
+  width: min(1452px, calc(100% - 48px));
+  margin: 16px auto 24px;
+  min-height: 44px;
+  padding: 12px 18px;
+  background: #d9a441;
+  color: #34251e;
+  border: 1px solid #c7933a;
+  border-radius: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#logout:hover:not(:disabled) { background: #d8b26c; }
+@media (max-width: 800px) {
+  #logout { width: calc(100% - 32px); }
+}
+@media (max-width: 480px) {
+  #logout { width: calc(100% - 24px); font-size: 13px; }
+}
+</style></head><body><header><div class="brand"><img src="./chalawan-logo.svg" width="44" height="44" alt=""><div><h1>ชาละวัน คาเฟ่</h1><small>CHALAWAN CAFÉ · ระบบขายหน้าร้าน</small></div></div><a class="cart-jump" href="#order" id="cart-jump">ตะกร้า · ฿0</a></header>
+<section class="panel" id="account-panel" style="margin:16px auto;max-width:1120px">
+  <div class="login-brand">
+    <div>
+      <div class="login-brand-mark"><img src="./chalawan-logo.svg" width="126" height="126" alt=""></div>
+      <strong>ชาละวัน คาเฟ่</strong>
+      <p>CHALAWAN CAFÉ</p>
+    </div>
+  </div>
+  <form id="login" class="fields" method="post" aria-labelledby="login-title">
+    <div>
+      <h2 id="login-title">เข้าสู่ระบบ</h2>
+      <p class="login-description">ใช้บัญชีพนักงานเพื่อเข้าใช้งานระบบขายหน้าร้าน</p>
+    </div>
+    <label>อีเมลพนักงาน<input name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label>รหัสผ่าน<input name="password" type="password" autocomplete="current-password" required></label>
+    <button type="submit" disabled>เข้าสู่ระบบ</button>
+  </form>
+  <div id="staff" hidden>
+    <details><summary>จัดการสินค้า</summary>
+      <form id="product-form" class="fields">
+        <input name="id" type="hidden">
+        <label>ชื่อสินค้า<input name="name" required maxlength="100"></label>
+        <label>หมวดหมู่<input name="category" required maxlength="50"></label>
+        <label>ราคา (บาท)<input name="price" type="number" min="0.01" max="99999" step="0.01" required></label>
+        <button type="submit">บันทึกสินค้า</button><button type="reset">เพิ่มสินค้าใหม่</button>
+      </form>
+      <div id="inventory"></div>
+    </details>
+    <details id="personnel-panel" hidden>
+      <summary>จัดการบุคลากร</summary>
+      <form id="personnel-form" class="fields">
+        <label>อีเมลบัญชีที่เปิดใช้งานแล้ว<input name="email" type="email" maxlength="254" required></label>
+        <label>สิทธิ์<select name="role"><option value="cashier">พนักงานขาย</option><option value="manager">ผู้จัดการ</option></select></label>
+        <button type="submit">เพิ่มสิทธิ์บุคลากร</button>
+      </form>
+      <p id="personnel-status" role="status"></p>
+      <ul id="personnel-list"></ul>
+    </details>
+    <details id="history-panel"><summary>ประวัติขาย</summary><div id="history"></div></details>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+</section><main id="sales" hidden><section><div class="intro"><div><h2>เมนูเครื่องดื่ม</h2><div class="muted">เลือกเมนูเครื่องดื่มเพื่อเริ่มรายการขาย</div></div></div><div class="menu-tools"><button id="search-toggle" class="search-toggle" type="button" aria-label="ค้นหาเมนู" aria-expanded="false" title="ค้นหาเมนู">🔍</button><input id="search" class="search" placeholder="ค้นหาเมนู เช่น ชาไทย กาแฟ" aria-label="ค้นหาเมนู" hidden></div><div id="categories" class="categories" aria-label="หมวดหมู่เมนู"></div><div class="grid" id="products"></div></section><aside class="panel" id="order" aria-labelledby="order-title" tabindex="-1"><h2 id="order-title">รายการสั่งซื้อ</h2><div class="muted">ปรับจำนวนได้ก่อนยืนยัน</div><div id="cart" class="cart"></div><div class="total"><span>ยอดรวม</span><span id="total" role="status">฿0</span></div><div class="fields"><label>ช่องทางชำระเงิน<select id="payment"><option value="cash">เงินสด</option><option value="transfer">โอน / พร้อมเพย์</option></select></label><label>หมายเหตุ<input id="note" maxlength="120" placeholder="เช่น ไม่ใส่น้ำแข็ง"></label></div><button class="pay" id="checkout" disabled>ยืนยันรับเงิน</button><div class="footer">ยืนยันเมื่อได้รับเงินแล้วเท่านั้น สำหรับเงินโอนให้ตรวจยอดเข้าจากบัญชีร้าน</div></aside></main>
+<button id="logout" type="button">ออกจากระบบ</button>
+<script type="module" src="./pos.js?v=16"></script><script src="./pwa.js" defer></script></body></html>
