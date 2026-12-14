@@ -69,7 +69,7 @@ function withTimeout(promise, message) {
   let timer;
   return Promise.race([
     Promise.resolve(promise).finally(() => clearTimeout(timer)),
-    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), 12000); })
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), REQUEST_TIMEOUT_MS); })
   ]);
 }
 
@@ -80,8 +80,8 @@ function sessionLock(action) {
 
 function normalizeSession(data) {
   return {
-    access_token: [redacted],
-    refresh_token: [redacted],
+    access_token: data.access_token,
+    refresh_token: data.refresh_token,
     expires_at: data.expires_at || Math.floor(Date.now() / 1000) + data.expires_in,
     user_id: data.user?.id
   };
@@ -95,7 +95,7 @@ function renewSession() {
     if (!session || session.expires_at > Date.now() / 1000 + 60) return;
     try {
       const renewed = await api('/auth/v1/token?grant_type=refresh_token', {
-        method: 'POST', body: { refresh_token: [redacted] }
+        method: 'POST', body: { refresh_token: session.refresh_token }
       });
       saveSession(normalizeSession(renewed));
     } catch (error) {
@@ -124,16 +124,16 @@ async function api(path, { method = 'GET', body, ...extraHeaders } = {}) {
   if (dataRequest) await renewSession();
   let response;
   try {
-  const response = await fetchWithTimeout(config.url.replace(/\/$/, '') + path, {
-    method,
-    headers: {
-      apikey: [redacted],
-      ...(dataRequest && session ? { Authorization: [redacted], session.access_token].join(' ') } : {}),
-      'Content-Type': 'application/json',
-      ...extraHeaders
-    },
-    body: body === undefined ? undefined : JSON.stringify(body)
-  }
+    response = await fetchWithTimeout(config.url.replace(/\/$/, '') + path, {
+      method,
+      headers: {
+        apikey: config.publishableKey,
+        ...(dataRequest && session ? { Authorization: ['Bearer', session.access_token].join(' ') } : {}),
+        'Content-Type': 'application/json',
+        ...extraHeaders
+      },
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
   } catch (error) {
     if (error?.name === 'TimeoutError' || error?.name === 'AbortError') throw slowNetworkError();
     throw error;
@@ -427,7 +427,7 @@ $('logout').onclick = async () => {
       if (active) {
         await fetch(config.url.replace(/\/$/, '') + '/auth/v1/logout?scope=local', {
           method: 'POST',
-          headers: { apikey: [redacted], Authorization: '[redacted]' + active.access_token },
+          headers: { apikey: config.publishableKey, Authorization: 'Bearer ' + active.access_token },
           signal: AbortSignal.timeout(3000)
         }).catch(() => {});
       }
