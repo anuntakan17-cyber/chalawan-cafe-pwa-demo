@@ -22,11 +22,13 @@ const cartCore = await loadCartCore().catch(error => {
 });
 
 function cartTotal(items) {
-  if (items.length > cartCore.cart_capacity()) return -1;
+  const capacity = cartCore.cart_capacity();
+  let cups = 0;
   let total = 0;
   for (const item of items) {
     const quantity = Number.isInteger(item.qty) ? item.qty : 1;
-    if (quantity < 1 || quantity > 100) return -1;
+    cups += quantity;
+    if (quantity < 1 || cups > capacity) return -1;
     if (!Number.isInteger(item.price) || item.price < 0 || item.price > 2147483647) return -1;
     for (let cup = 0; cup < quantity; cup++) {
       total = cartCore.add_line(total, item.price, sweetCodes[item.sweet ?? 'normal'] ?? -1);
@@ -42,6 +44,7 @@ let products = [];
 let cart = [];
 let selectedCategory = '';
 let pending;
+let unreadablePending = false;
 let saving = false;
 const status = message => { $('status').textContent = message; };
 const report = error => status(error.message);
@@ -324,13 +327,38 @@ async function history() {
   }) : [node('p', 'ยังไม่มีประวัติขาย')]));
 }
 
+function newSaleId() {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+}
+
+function readPendingSale() {
+  const raw = sessionStorage.getItem(pendingKey());
+  if (raw === null) return undefined;
+  const order = JSON.parse(raw);
+  if (typeof order?.p_id !== 'string' || !order.p_id ||
+      !['cash', 'transfer'].includes(order.p_payment) ||
+      !Array.isArray(order.p_items) || !order.p_items.length || cartTotal(order.p_items) < 0) {
+    throw new Error('Invalid pending sale');
+  }
+  return order;
+}
+
+const pendingReadError = 'อ่านบิลค้างไม่ได้ กรุณาตรวจประวัติขายและแจ้งผู้ดูแลก่อนรับเงินรายการใหม่';
+
 $('checkout').onclick = async () => {
+  if (unreadablePending) { status(pendingReadError); return; }
   if (saving || cartTotal(pending?.p_items ?? cart) < 0) return;
+  const retry = Boolean(pending);
   if (!pending) {
     const method = $('payment').value === 'cash' ? 'รับเงินสดแล้ว' : 'ตรวจยอดโอนเข้าบัญชีร้านแล้ว';
     if (!confirm('ยืนยันว่า' + method + ' จำนวน ' + $('total').textContent + '?')) return;
     const order = {
-      p_id: crypto.randomUUID(), p_payment: $('payment').value,
+      p_id: newSaleId(), p_payment: $('payment').value,
       p_note: $('note').value, p_items: cart.map(item => ({ ...item }))
     };
     try { sessionStorage.setItem(pendingKey(), JSON.stringify(order)); }
@@ -349,8 +377,13 @@ $('checkout').onclick = async () => {
     status('บันทึกยอดขายแล้ว ' + money(sale.total_satang));
     if (!$('history-panel').hidden) history().catch(report);
   } catch (error) {
-    if (error.rejected) {
-      sessionStorage.removeItem(pendingKey());
+    if (!retry && error.rejected) {
+      try {
+        sessionStorage.removeItem(pendingKey());
+      } catch {
+        status('ล้างสถานะบิลไม่ได้ กรุณาตรวจประวัติขายและลองบันทึกบิลเดิมอีกครั้ง');
+        return;
+      }
       cart = pending.p_items;
       pending = undefined;
       if (error.priceChanged) {
@@ -373,7 +406,13 @@ async function openRegister() {
     saveSession(undefined);
     throw new Error('บัญชีนี้ยังไม่ได้รับสิทธิ์พนักงานของร้าน');
   }
-  pending = JSON.parse(sessionStorage.getItem(pendingKey()) || 'null');
+  pending = undefined;
+  unreadablePending = false;
+  try {
+    pending = readPendingSale();
+  } catch {
+    unreadablePending = true;
+  }
   if (pending) {
     $('payment').value = pending.p_payment;
     $('note').value = pending.p_note;
@@ -386,7 +425,8 @@ async function openRegister() {
   $('sales').hidden = false;
   $('login').hidden = true;
   renderCart();
-  status(pending ? 'พบรายการที่ยังยืนยันการบันทึกไม่ได้ กรุณาตรวจสอบรายการเดิม' : '');
+  status(unreadablePending ? pendingReadError
+    : pending ? 'พบรายการที่ยังยืนยันการบันทึกไม่ได้ กรุณาตรวจสอบรายการเดิม' : '');
 }
 
 async function restoreRegister() {
@@ -406,6 +446,7 @@ async function restoreRegister() {
     if (offline) {
       report(new Error('เชื่อมต่อระบบไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วกดเข้าสู่ระบบอีกครั้ง (ข้อมูลเข้าสู่ระบบยังเก็บไว้)'));
     } else {
+      if (error.httpStatus === 401) saveSession(undefined);
       session = staff = undefined;
       report(error);
     }
