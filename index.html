@@ -258,7 +258,47 @@ body:has(#sales[hidden]) #logout { display: none; }
 @media (max-width: 480px) {
   #logout { width: calc(100% - 24px); font-size: 13px; }
 }
-</style></head><body><header><div class="brand"><img src="./chalawan-logo.svg?v=25" width="44" height="44" alt=""><div><h1>ชาละวัน คาเฟ่</h1><small>CHALAWAN CAFÉ · ระบบขายหน้าร้าน</small></div></div><a class="cart-jump" href="#order" id="cart-jump">ตะกร้า · ฿0</a></header>
+
+.staff-menu { flex-wrap: wrap; }
+#staff .staff-menu button { flex: 1 1 115px; }
+.fields.finance-grid, dl.finance-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: 8px; }
+#finance-panel input[type="month"] { font: inherit; min-height: 44px; }
+dl.finance-grid > div { background: #edf3ea; padding: 10px; border-radius: 10px; }
+dl.finance-grid dd { margin: 4px 0 0; font-weight: bold; overflow-wrap: anywhere; }
+#finance-entries { padding: 0; list-style: none; }
+#finance-entries li { padding: 8px 0; border-bottom: 1px solid #e7ebe3; overflow-wrap: anywhere; }
+#finance-days meter { display: block; width: 100%; }
+#finance-days article { margin-block: 8px; padding-bottom: 6px; border-bottom: 1px solid #e7ebe3; }
+
+.staff-menu-toggle { display: none; }
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
+  body:has(#sales:not([hidden])) > header { position: sticky; top: 0; z-index: 2; gap: 8px; }
+  body:has(#sales:not([hidden])) .staff-menu-toggle {
+    display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0;
+    color: white; background: #ffffff16; border: 1px solid #ffffff50; border-radius: 9px;
+  }
+  .staff-menu-toggle span { width: 20px; height: 2px; background: currentColor; box-shadow: 0 -6px, 0 6px; }
+  .staff-menu-toggle:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+  header .staff-menu {
+    display: none; position: absolute; inset: 100% 12px auto auto; box-sizing: border-box;
+    width: min(240px, calc(100% - 24px)); max-height: calc(100dvh - 100px); overflow: auto;
+    padding: 6px; background: #fff; border: 1px solid #dce5d9; border-radius: 12px; box-shadow: 0 8px 22px #253f3440;
+  }
+  body:has(#sales:not([hidden])) header .staff-menu-toggle[aria-expanded="true"] ~ .staff-menu { display: grid; }
+  header .staff-menu button {
+    min-height: 44px; padding: 8px 10px; text-align: start; font-weight: 700;
+    border: 1px solid #dce5d9; border-radius: 8px; background: #f1f6ef; color: #254737;
+  }
+  header .staff-menu button[aria-expanded="true"] { background: #294b39; color: white; }
+  #staff > .staff-menu { display: none; }
+  body:has(#sales:not([hidden])) > #account-panel:not(:has(.staff-panel:not([hidden]), #status:not(:empty))) { display: none; }
+  #staff { scroll-margin-top: 100px; }
+}
+@media (max-width: 380px) {
+  header .brand small { display: none; }
+  header .cart-jump { font-size: 13px; padding-inline: 6px; }
+}
+</style></head><body><header><div class="brand"><img src="./chalawan-logo.svg?v=25" width="44" height="44" alt=""><div><h1>ชาละวัน คาเฟ่</h1><small>CHALAWAN CAFÉ · ระบบขายหน้าร้าน</small></div></div><a class="cart-jump" href="#order" id="cart-jump">ตะกร้า · ฿0</a><button class="staff-menu-toggle" id="staff-menu-toggle" type="button" aria-label="เมนูจัดการร้าน" aria-controls="staff-menu" aria-expanded="false"><span aria-hidden="true"></span></button></header>
 <section class="panel" id="account-panel" style="margin:16px auto;max-width:1120px">
   <div class="login-brand">
     <div>
@@ -278,10 +318,11 @@ body:has(#sales[hidden]) #logout { display: none; }
     <button type="submit" disabled>เข้าสู่ระบบ</button>
   </form>
   <div id="staff" hidden>
-    <nav class="staff-menu" aria-label="เมนูจัดการร้าน">
+    <nav id="staff-menu" class="staff-menu" aria-label="เมนูจัดการร้าน">
       <button type="button" aria-expanded="false" aria-controls="product-panel" hidden>จัดการสินค้า</button>
       <button type="button" aria-expanded="false" aria-controls="personnel-panel" hidden>จัดการบุคลากร</button>
       <button type="button" aria-expanded="false" aria-controls="history-panel">ประวัติขาย</button>
+      <button type="button" aria-expanded="false" aria-controls="finance-panel" hidden>บัญชีและภาพรวม</button>
     </nav>
     <section id="product-panel" class="staff-panel" aria-label="จัดการสินค้า" hidden>
       <form id="product-form" class="fields">
@@ -302,9 +343,30 @@ body:has(#sales[hidden]) #logout { display: none; }
       <p id="personnel-status" role="status"></p>
       <ul id="personnel-list"></ul>
     </section>
+    <section id="finance-panel" class="staff-panel" aria-label="บัญชีและภาพรวม" hidden>
+      <h2>บัญชีและภาพรวม</h2>
+      <label>เดือนที่แสดง <input id="finance-month" type="month" required></label>
+      <p id="finance-status" role="status"></p>
+      <div id="finance-results" hidden>
+        <dl id="finance-summary" class="finance-grid"></dl>
+        <h3>รายรับ–รายจ่ายรายวัน</h3>
+        <div id="finance-days"></div>
+        <h3>รายการบันทึกล่าสุดในเดือน (สูงสุด 100 รายการ)</h3>
+        <ul id="finance-entries"></ul>
+      </div>
+      <h3>บันทึกรายรับอื่นหรือรายจ่าย</h3>
+      <p class="muted">ยอดขายหน้าร้านรวมให้อัตโนมัติ</p>
+      <form id="finance-form" class="fields finance-grid">
+        <label>วันที่<input type="date" name="entry_date" required></label>
+        <label>ประเภท<select name="kind"><option value="expense">รายจ่าย</option><option value="income">รายรับอื่น</option></select></label>
+        <label>จำนวน (บาท)<input type="number" name="amount" min="0.01" max="999999.99" step="0.01" required></label>
+        <label>รายละเอียด<input name="description" maxlength="120" required></label>
+        <button type="submit">บันทึกรายการ</button>
+      </form>
+    </section>
     <section id="history-panel" class="staff-panel" aria-label="ประวัติขาย" hidden><div id="history"></div></section>
   </div>
   <p id="status" role="status" aria-live="polite"></p>
 </section><main id="sales" hidden><section><div class="intro"><div><h2>เมนูเครื่องดื่ม</h2><div class="muted">เลือกเมนูเครื่องดื่มเพื่อเริ่มรายการขาย</div></div></div><input id="search" class="search" type="search" placeholder="ค้นหาเมนู เช่น ชาไทย กาแฟ" aria-label="ค้นหาเมนู"><div id="categories" class="categories" aria-label="หมวดหมู่เมนู"></div><div class="grid" id="products"></div></section><aside class="panel" id="order" aria-labelledby="order-title" tabindex="-1"><h2 id="order-title">รายการสั่งซื้อ</h2><div class="muted">ปรับจำนวนได้ก่อนยืนยัน</div><div id="cart" class="cart"></div><div class="total"><span>ยอดรวม</span><span id="total" role="status">฿0</span></div><div class="fields"><label>ช่องทางชำระเงิน<select id="payment"><option value="cash">เงินสด</option><option value="transfer">โอน / พร้อมเพย์</option></select></label><label>หมายเหตุ<input id="note" maxlength="120" placeholder="เช่น ไม่ใส่น้ำแข็ง"></label></div><button class="pay" id="checkout" disabled>ยืนยันรับเงิน</button><div class="footer">ยืนยันเมื่อได้รับเงินแล้วเท่านั้น สำหรับเงินโอนให้ตรวจยอดเข้าจากบัญชีร้าน</div></aside></main>
 <button id="logout" type="button">ออกจากระบบ</button>
-<script type="module" src="./pos.js?v=26"></script><script src="./pwa.js?v=21" defer></script></body></html>
+<script type="module" src="./pos.js?v=29"></script><script src="./pwa.js?v=21" defer></script></body></html>

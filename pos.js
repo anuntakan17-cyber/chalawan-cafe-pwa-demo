@@ -1,5 +1,6 @@
 import { config } from './config.js?v=21';
 import { loadCartCore } from './cart-core.js?v=21';
+import { setupAccounting } from './accounting.js?v=28';
 
 const $ = id => document.getElementById(id);
 const levels = { normal: 'หวานปกติ', less: 'หวานน้อย', none: 'ไม่หวาน', extra: 'หวานมาก' };
@@ -376,6 +377,7 @@ $('checkout').onclick = async () => {
     $('note').value = '';
     status('บันทึกยอดขายแล้ว ' + money(sale.total_satang));
     if (!$('history-panel').hidden) history().catch(report);
+    if (!$('finance-panel').hidden) loadFinance();
   } catch (error) {
     if (!retry && error.rejected) {
       try {
@@ -419,7 +421,7 @@ async function openRegister() {
   }
   await refreshMenu();
   $('staff').hidden = false;
-  for (const panelId of ['product-panel', 'personnel-panel']) {
+  for (const panelId of ['product-panel', 'personnel-panel', 'finance-panel']) {
     document.querySelector(`.staff-menu [aria-controls="${panelId}"]`).hidden = !staff.manager;
   }
   $('sales').hidden = false;
@@ -566,7 +568,36 @@ function showPersonnel() {
   loadPersonnel().then(() => personnelStatus('')).catch(error => personnelStatus(error.message));
 }
 
-const menuButtons = document.querySelectorAll('.staff-menu button');
+const loadFinance = setupAccounting({ api, money, newSaleId, isManager: () => Boolean(staff?.manager) });
+const staffMenu = $('staff-menu');
+const staffMenuToggle = $('staff-menu-toggle');
+const compactMenu = matchMedia('(max-width: 1024px), (max-width: 1366px) and (pointer: coarse)');
+
+function closeStaffMenu(restoreFocus = false) {
+  staffMenuToggle.setAttribute('aria-expanded', 'false');
+  if (restoreFocus) staffMenuToggle.focus();
+}
+
+function placeStaffMenu() {
+  closeStaffMenu();
+  if (compactMenu.matches) staffMenuToggle.after(staffMenu);
+  else $('staff').prepend(staffMenu);
+}
+
+compactMenu.addEventListener('change', placeStaffMenu);
+placeStaffMenu();
+staffMenuToggle.onclick = () => {
+  const open = staffMenuToggle.getAttribute('aria-expanded') === 'true';
+  staffMenuToggle.setAttribute('aria-expanded', String(!open));
+};
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && staffMenuToggle.getAttribute('aria-expanded') === 'true') closeStaffMenu(true);
+});
+document.addEventListener('click', event => {
+  if (!staffMenu.contains(event.target) && !staffMenuToggle.contains(event.target)) closeStaffMenu();
+});
+
+const menuButtons = staffMenu.querySelectorAll('button');
 for (const button of menuButtons) {
   button.onclick = () => {
     const panelId = button.getAttribute('aria-controls');
@@ -576,7 +607,17 @@ for (const button of menuButtons) {
       item.setAttribute('aria-expanded', String(expanded));
       $(item.getAttribute('aria-controls')).hidden = !expanded;
     }
+    if (compactMenu.matches) {
+      closeStaffMenu(!opening);
+      if (opening) {
+        const panel = $(panelId);
+        panel.tabIndex = -1;
+        panel.focus({ preventScroll: true });
+        $('staff').scrollIntoView({ block: 'start' });
+      }
+    }
     if (!opening) return;
+    if (panelId === 'finance-panel' && staff?.manager) loadFinance();
     if (panelId === 'history-panel') history().catch(report);
     if (panelId === 'personnel-panel' && staff?.manager) showPersonnel();
   };
@@ -592,3 +633,109 @@ personnelForm.onsubmit = async event => {
 };
 
 if (config.url && config.publishableKey) restoreRegister();
+
+const financeMonth = $('finance-month');
+const financeForm = $('finance-form');
+const thaiDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Bangkok' });
+const financeDate = new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium', timeZone: 'UTC' });
+financeMonth.value = thaiDate.format(new Date()).slice(0, 7);
+financeForm.elements.namedItem('entry_date').value = thaiDate.format(new Date());
+let financeRequest = 0;
+let financeDraft;
+
+function renderFinance({ days, entries }) {
+  const sales = days.reduce((sum, day) => sum + day.sales, 0);
+  const other = days.reduce((sum, day) => sum + day.income, 0);
+  const expenses = days.reduce((sum, day) => sum + day.expenses, 0);
+  const bills = days.reduce((sum, day) => sum + day.bills, 0);
+  $('finance-summary').replaceChildren(...[
+    ['ยอดขาย', money(sales)], ['รายรับอื่น', money(other)], ['รายรับรวม', money(sales + other)],
+    ['รายจ่าย', money(expenses)], ['เงินรับสุทธิ', money(sales + other - expenses)],
+    ['จำนวนบิล', bills.toLocaleString('th-TH')]
+  ].map(([label, value]) => {
+    const card = node('div');
+    card.append(node('dt', label), node('dd', value));
+    return card;
+  }));
+  const max = Math.max(1, ...days.map(day => Math.max(day.sales + day.income, day.expenses)));
+  $('finance-days').replaceChildren(...(days.length ? days.map(day => {
+    const row = node('article');
+    row.append(node('strong', financeDate.format(new Date(day.date))));
+    for (const [caption, value] of [['รายรับ', day.sales + day.income], ['รายจ่าย', day.expenses]]) {
+      const label = node('label', caption + ' ' + money(value));
+      const bar = node('meter');
+      bar.max = max;
+      bar.value = value;
+      label.append(bar);
+      row.append(label);
+    }
+    return row;
+  }) : [node('p', 'เดือนนี้ยังไม่มีรายการ')]));
+  $('finance-entries').replaceChildren(...(entries.length ? entries.map(entry =>
+    node('li', financeDate.format(new Date(entry.entry_date)) + ' · ' +
+      (entry.kind === 'income' ? 'รายรับอื่น' : 'รายจ่าย') + ' · ' +
+      money(entry.amount_satang) + ' · ' + entry.description)
+  ) : [node('li', 'ยังไม่มีรายการที่บันทึกในเดือนนี้')]));
+}
+
+async function loadFinance() {
+  const request = ++financeRequest;
+  $('finance-results').hidden = true;
+  $('finance-status').textContent = 'กำลังโหลดบัญชี…';
+  if (!/^\d{4}-\d{2}$/.test(financeMonth.value)) {
+    $('finance-status').textContent = 'กรุณาเลือกเดือน';
+    return;
+  }
+  try {
+    const data = await api('/rest/v1/rpc/chalawan_finance_month', {
+      method: 'POST', body: { p_month: financeMonth.value + '-01' }
+    });
+    if (request !== financeRequest) return;
+    renderFinance(data);
+    $('finance-results').hidden = false;
+    $('finance-status').textContent = '';
+  } catch (error) {
+    if (request === financeRequest) $('finance-status').textContent = 'โหลดบัญชีไม่สำเร็จ · ' + error.message;
+  }
+}
+
+financeMonth.onchange = loadFinance;
+financeForm.onsubmit = async event => {
+  event.preventDefault();
+  const submit = financeForm.querySelector('button');
+  if (submit.disabled || !staff?.manager) return;
+  const values = new FormData(financeForm);
+  const entry = {
+    entry_date: values.get('entry_date'),
+    kind: values.get('kind'),
+    amount_satang: Math.round(Number(values.get('amount')) * 100),
+    description: values.get('description').trim()
+  };
+  if (!entry.description || !Number.isSafeInteger(entry.amount_satang) || entry.amount_satang < 1 || entry.amount_satang > 99999999) {
+    $('finance-status').textContent = 'กรุณากรอกจำนวนเงินและรายละเอียดให้ครบ';
+    return;
+  }
+  const payload = JSON.stringify(entry);
+  if (financeDraft && financeDraft.payload !== payload) {
+    $('finance-status').textContent = 'รายการก่อนหน้ายังไม่ยืนยัน กรุณาลองบันทึกข้อมูลชุดเดิมอีกครั้ง';
+    return;
+  }
+  financeDraft ??= { payload, id: newSaleId() };
+  submit.disabled = true;
+  try {
+    await api('/rest/v1/chalawan_ledger?on_conflict=id', {
+      method: 'POST', body: { ...entry, id: financeDraft.id }, Prefer: 'resolution=ignore-duplicates'
+    });
+    financeDraft = undefined;
+    financeForm.reset();
+    financeForm.elements.namedItem('entry_date').value = thaiDate.format(new Date());
+    financeMonth.value = entry.entry_date.slice(0, 7);
+    await loadFinance();
+  } catch (error) {
+    if ([400, 403, 404, 422].includes(error.httpStatus)) financeDraft = undefined;
+    $('finance-status').textContent = 'บันทึกบัญชีไม่สำเร็จ · ' + error.message;
+  } finally {
+    submit.disabled = false;
+  }
+};
+
