@@ -597,7 +597,22 @@ document.addEventListener('click', event => {
   if (!staffMenu.contains(event.target) && !staffMenuToggle.contains(event.target)) closeStaffMenu();
 });
 
-const menuButtons = staffMenu.querySelectorAll('button');
+const menuButtons = staffMenu.querySelectorAll('button[aria-controls]');
+
+function goHome(event) {
+  event.preventDefault();
+  if ($('sales').hidden) return;
+  for (const button of menuButtons) {
+    button.setAttribute('aria-expanded', 'false');
+    $(button.getAttribute('aria-controls')).hidden = true;
+  }
+  closeStaffMenu();
+  $('sales-title').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+
+$('brand-home').onclick = goHome;
+$('menu-home').onclick = goHome;
 for (const button of menuButtons) {
   button.onclick = () => {
     const panelId = button.getAttribute('aria-controls');
@@ -633,4 +648,5 @@ personnelForm.onsubmit = async event => {
 };
 
 if (config.url && config.publishableKey) restoreRegister();
+
 

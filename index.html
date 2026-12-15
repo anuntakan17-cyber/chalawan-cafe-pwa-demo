@@ -54,7 +54,7 @@ dialog { width: min(420px, calc(100% - 24px)); max-height: calc(100dvh - 24px); 
   .info { padding: 10px; }
 }
 </style><style>
-.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand { color: inherit; text-decoration: none; display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand img { flex: none; width: 44px; height: 44px; border-radius: 12px; }
 .brand small { display: block; }
 @media (max-width: 480px) {
@@ -298,7 +298,7 @@ dl.finance-grid dd { margin: 4px 0 0; font-weight: bold; overflow-wrap: anywhere
   header .brand small { display: none; }
   header .cart-jump { font-size: 13px; padding-inline: 6px; }
 }
-</style></head><body><header><div class="brand"><img src="./chalawan-logo.svg?v=25" width="44" height="44" alt=""><div><h1>ชาละวัน คาเฟ่</h1><small>CHALAWAN CAFÉ · ระบบขายหน้าร้าน</small></div></div><a class="cart-jump" href="#order" id="cart-jump">ตะกร้า · ฿0</a><button class="staff-menu-toggle" id="staff-menu-toggle" type="button" aria-label="เมนูจัดการร้าน" aria-controls="staff-menu" aria-expanded="false"><span aria-hidden="true"></span></button></header>
+</style></head><body><header><a class="brand" id="brand-home" href="#sales" aria-label="ชาละวัน คาเฟ่ กลับหน้าหลัก"><img src="./chalawan-logo.svg?v=25" width="44" height="44" alt=""><div><h1>ชาละวัน คาเฟ่</h1><small>CHALAWAN CAFÉ · ระบบขายหน้าร้าน</small></div></a><a class="cart-jump" href="#order" id="cart-jump">ตะกร้า · ฿0</a><button class="staff-menu-toggle" id="staff-menu-toggle" type="button" aria-label="เมนูจัดการร้าน" aria-controls="staff-menu" aria-expanded="false"><span aria-hidden="true"></span></button></header>
 <section class="panel" id="account-panel" style="margin:16px auto;max-width:1120px">
   <div class="login-brand">
     <div>
@@ -318,7 +318,7 @@ dl.finance-grid dd { margin: 4px 0 0; font-weight: bold; overflow-wrap: anywhere
     <button type="submit" disabled>เข้าสู่ระบบ</button>
   </form>
   <div id="staff" hidden>
-    <nav id="staff-menu" class="staff-menu" aria-label="เมนูจัดการร้าน">
+    <nav id="staff-menu" class="staff-menu" aria-label="เมนูจัดการร้าน"><button id="menu-home" type="button">หน้าหลัก</button>
       <button type="button" aria-expanded="false" aria-controls="product-panel" hidden>จัดการสินค้า</button>
       <button type="button" aria-expanded="false" aria-controls="personnel-panel" hidden>จัดการบุคลากร</button>
       <button type="button" aria-expanded="false" aria-controls="history-panel">ประวัติขาย</button>
@@ -367,6 +367,7 @@ dl.finance-grid dd { margin: 4px 0 0; font-weight: bold; overflow-wrap: anywhere
     <section id="history-panel" class="staff-panel" aria-label="ประวัติขาย" hidden><div id="history"></div></section>
   </div>
   <p id="status" role="status" aria-live="polite"></p>
-</section><main id="sales" hidden><section><div class="intro"><div><h2>เมนูเครื่องดื่ม</h2><div class="muted">เลือกเมนูเครื่องดื่มเพื่อเริ่มรายการขาย</div></div></div><input id="search" class="search" type="search" placeholder="ค้นหาเมนู เช่น ชาไทย กาแฟ" aria-label="ค้นหาเมนู"><div id="categories" class="categories" aria-label="หมวดหมู่เมนู"></div><div class="grid" id="products"></div></section><aside class="panel" id="order" aria-labelledby="order-title" tabindex="-1"><h2 id="order-title">รายการสั่งซื้อ</h2><div class="muted">ปรับจำนวนได้ก่อนยืนยัน</div><div id="cart" class="cart"></div><div class="total"><span>ยอดรวม</span><span id="total" role="status">฿0</span></div><div class="fields"><label>ช่องทางชำระเงิน<select id="payment"><option value="cash">เงินสด</option><option value="transfer">โอน / พร้อมเพย์</option></select></label><label>หมายเหตุ<input id="note" maxlength="120" placeholder="เช่น ไม่ใส่น้ำแข็ง"></label></div><button class="pay" id="checkout" disabled>ยืนยันรับเงิน</button><div class="footer">ยืนยันเมื่อได้รับเงินแล้วเท่านั้น สำหรับเงินโอนให้ตรวจยอดเข้าจากบัญชีร้าน</div></aside></main>
+</section><main id="sales" hidden><section><div class="intro"><div><h2 id="sales-title" tabindex="-1">เมนูเครื่องดื่ม</h2></div></div><input id="search" class="search" type="search" placeholder="ค้นหาเมนู เช่น ชาไทย กาแฟ" aria-label="ค้นหาเมนู"><div id="categories" class="categories" aria-label="หมวดหมู่เมนู"></div><div class="grid" id="products"></div></section><aside class="panel" id="order" aria-labelledby="order-title" tabindex="-1"><h2 id="order-title">รายการสั่งซื้อ</h2><div class="muted">ปรับจำนวนได้ก่อนยืนยัน</div><div id="cart" class="cart"></div><div class="total"><span>ยอดรวม</span><span id="total" role="status">฿0</span></div><div class="fields"><label>ช่องทางชำระเงิน<select id="payment"><option value="cash">เงินสด</option><option value="transfer">โอน / พร้อมเพย์</option></select></label><label>หมายเหตุ<input id="note" maxlength="120" placeholder="เช่น ไม่ใส่น้ำแข็ง"></label></div><button class="pay" id="checkout" disabled>ยืนยันรับเงิน</button><div class="footer">ยืนยันเมื่อได้รับเงินแล้วเท่านั้น สำหรับเงินโอนให้ตรวจยอดเข้าจากบัญชีร้าน</div></aside></main>
 <button id="logout" type="button">ออกจากระบบ</button>
-<script type="module" src="./pos.js?v=30"></script><script src="./pwa.js?v=21" defer></script></body></html>
+<script type="module" src="./pos.js?v=31"></script><script src="./pwa.js?v=21" defer></script></body></html>
+
